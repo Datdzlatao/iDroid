@@ -432,7 +432,7 @@ std::vector<CamRetOverride> g_cam_ret;
 bool cam_log_ok() {
   if (!g_camera_enabled) return false;
   if (log_on(Log::kMissing)) return true;
-  return g_cam_log_count.fetch_add(1, std::memory_order_relaxed) < 500;
+  return g_cam_log_count.fetch_add(1, std::memory_order_relaxed) < 2000;
 }
 
 void cam_proc_name(char* out, size_t cap) {
@@ -443,6 +443,100 @@ void cam_proc_name(char* out, size_t cap) {
   }
   const char* slash = strrchr(full, '/');
   snprintf(out, cap, "%s", slash ? slash + 1 : full);
+}
+
+void handle_camera_cmd(uint64_t cmd_ptr, uint64_t cmd_len, uint64_t ch_arg) {
+  if (!cmd_ptr || cmd_len < 8 || cmd_len > 65536 || !vm::range_in_guest(cmd_ptr, cmd_len)) return;
+  std::vector<uint8_t> buf(static_cast<size_t>(cmd_len));
+  memcpy(buf.data(), reinterpret_cast<const void*>(cmd_ptr), buf.size());
+  uint32_t op = 0;
+  memcpy(&op, buf.data() + 4, 4);
+  if (cam_log_ok()) {
+    size_t nwords = buf.size() / 4;
+    if (nwords > 16) nwords = 16;
+    std::string wbuf;
+    for (size_t k = 0; k < nwords; ++k) {
+      uint32_t w = 0;
+      memcpy(&w, buf.data() + k * 4, 4);
+      char tmp[16];
+      snprintf(tmp, sizeof tmp, "%s%08x", k ? " " : "", w);
+      wbuf += tmp;
+    }
+    char pname[64];
+    cam_proc_name(pname, sizeof pname);
+    logf("camera: [%s:%d] sel=10 op=%#x len=0x%llx ch=%llu w=[%s]", pname, proc::self_pid(), op,
+         (unsigned long long)cmd_len, (unsigned long long)ch_arg, wbuf.c_str());
+  }
+  auto put32 = [&](size_t off, uint32_t v) {
+    if (off + 4 <= buf.size()) memcpy(buf.data() + off, &v, 4);
+  };
+  auto put16 = [&](size_t off, uint16_t v) {
+    if (off + 2 <= buf.size()) memcpy(buf.data() + off, &v, 2);
+  };
+  bool handled = false;
+  if (op == 0x0003u && buf.size() >= 0x1cu) {  // CISP_CMD_CONFIG_GET
+    put32(0x00, 0u);
+    put32(0x08, 24000000u);  // 24 MHz timestamp clock
+    put32(0x0c, 2u);         // num_channels
+    put32(0x10, 10u);
+    put32(0x14, 0u);
+    put32(0x18, 1u);
+    handled = true;
+  } else if (op == 0x010du && buf.size() >= 0x118u) {  // CISP_CMD_CH_INFO_GET
+    uint32_t ch = 0;
+    memcpy(&ch, buf.data() + 8, 4);
+    put32(0x00, 0u);
+    put32(0x0c, ch == 0 ? 0x07720001u : 0x07140001u);  // D27 Back Wide / Front
+    put32(0x10, 0x000300acu);
+    put32(0x14, 0x00040007u);
+    put32(0x18, 5u);
+    put32(0x1c, 1u);
+    put32(0x20, 1u);  // version
+    put32(0x24, 7u);
+    put32(0x28, 1u);
+    put32(0x2c, 7u);
+    put32(0x4c, 0x00010000u);
+    put32(0x50, 1u);
+    put32(0x58, 4u);
+    put32(0x5c, 0x10u);
+    put32(0x60, 1u);  // num_presets
+    put32(0x68, 0x44c0u);
+    put32(0x6c, 0x40u);
+    put32(0x70, 1u);
+    put32(0x74, 2u);
+    put32(0x78, 0x4000u);
+    put32(0x7c, 0x40u);
+    put32(0x80, 1u);
+    put32(0x8c, 0x36u);
+    put32(0x98, 24000000u);  // timestamp_freq
+    const char* sn = (ch == 0) ? "IDROIDBACK000001" : "IDROIDFRONT00001";
+    memset(buf.data() + 0x9e, 0, 20);
+    memcpy(buf.data() + 0x9e, sn, strlen(sn));
+    put32(0xb4, 8u);
+    put32(0xc0, 4u);
+    put32(0xdc, 0x00ff0000u);
+    put32(0xe0, 0x0c00u);
+    put32(0xe8, 0x1cu);
+    put32(0xec, 0x0640u);
+    put32(0xf0, 4u);
+    put32(0xf4, 4u);
+    handled = true;
+  } else if ((op == 0x0105u || op == 0x0106u) && buf.size() >= 0xdcu) {
+    // CISP_CMD_CH_CAMERA_CONFIG_CURRENT_GET / CISP_CMD_CH_CAMERA_CONFIG_GET
+    put32(0x00, 0u);
+    put16(0x10, 1920u);
+    put16(0x12, 1080u);
+    put16(0x14, 1920u);
+    put16(0x16, 1080u);
+    put32(0x60, 24000000u);
+    put32(0x74, 24000000u);
+    put32(0xc0, 1920u);
+    put32(0xc4, 1080u);
+    put32(0xd4, 1920u);
+    put32(0xd8, 1080u);
+    handled = true;
+  }
+  if (handled) memcpy(reinterpret_cast<void*>(cmd_ptr), buf.data(), buf.size());
 }
 
 int add_node(const Value& v, int parent) {
@@ -2269,52 +2363,8 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
         else if (selector == 36 && scalar_out >= 1) oscal[0] = 2;
         else if (selector == 39 && scalar_out >= 1) oscal[0] = 2;
         else if (selector == 61 && scalar_out >= 1) oscal[0] = 1;
-        else if (selector == 10 && scalars.size() >= 2) {
-          uint64_t cmd_ptr = scalars[0];
-          uint64_t cmd_len = scalars[1];
-          if (cmd_ptr && cmd_len >= 8 && cmd_len <= 65536 && vm::range_in_guest(cmd_ptr, cmd_len)) {
-            uint32_t words[16] = {};
-            size_t nwords = cmd_len / 4;
-            if (nwords > 16) nwords = 16;
-            memcpy(words, reinterpret_cast<const void*>(cmd_ptr), nwords * 4);
-            if (cam_log_ok()) {
-              std::string wbuf;
-              for (size_t k = 0; k < nwords; ++k) {
-                char tmp[16];
-                snprintf(tmp, sizeof tmp, "%s%08x", k ? " " : "", words[k]);
-                wbuf += tmp;
-              }
-              char pname[64];
-              cam_proc_name(pname, sizeof pname);
-              logf("camera: [%s:%d] sel=10 cmd in len=0x%llx ch=%llu w=[%s]", pname, proc::self_pid(),
-                   (unsigned long long)cmd_len, (unsigned long long)(scalars.size() > 2 ? scalars[2] : 0),
-                   wbuf.c_str());
-            }
-            // CISP_CMD_CONFIG_GET (28 bytes / 0x1c, opcode 0x0003):
-            // Return 24 MHz timestamp clock (0x016e3600) and 2 active channels.
-            if (cmd_len == 0x1c) {
-              uint32_t reply[7] = {};
-              memcpy(reply, reinterpret_cast<const void*>(cmd_ptr), sizeof reply);
-              if ((reply[0] & 0xffffu) == 0x0003u) {
-                reply[1] = 2u;          // maxChannels / version
-                reply[2] = 24000000u;   // 24 MHz timeStampFrequency
-                reply[3] = 1u;
-                reply[4] = 10u;
-                reply[5] = 0u;
-                reply[6] = 1u;
-                memcpy(reinterpret_cast<void*>(cmd_ptr), reply, sizeof reply);
-              } else if (reply[1] == 0x0003u) {
-                reply[0] = 0u;          // status = OK
-                reply[2] = 24000000u;   // 24 MHz timeStampFrequency
-                reply[3] = 2u;
-                reply[4] = 10u;
-                reply[5] = 0u;
-                reply[6] = 1u;
-                memcpy(reinterpret_cast<void*>(cmd_ptr), reply, sizeof reply);
-              }
-            }
-          }
-        }
+        else if (selector == 10 && scalars.size() >= 2)
+          handle_camera_cmd(scalars[0], scalars[1], scalars.size() > 2 ? scalars[2] : 0);
         for (const auto& o : g_cam_ret) {
           if (o.selector == selector) {
             if (o.is_err) {
