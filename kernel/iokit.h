@@ -22,4 +22,7 @@ uint64_t user_client_trap(const uint64_t* a);
 // In a fork's child: the display's swaps are shown by a thread of the parent's.
 void reset_after_fork();
 
+// Publishes a synthetic AppleH13CamIn service for camera bring-up and protocol probing.
+void enable_camera();
+
 }  // namespace idroid::iokit

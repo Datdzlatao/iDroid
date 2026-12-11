@@ -15,6 +15,7 @@
 #include "gpu.h"
 #include "hostlink.h"
 #include "commpage.h"
+#include "iokit.h"
 #include "loader.h"
 #include "log.h"
 #include "path.h"
@@ -39,7 +40,7 @@ void usage() {
   fprintf(stderr,
           "usage: ikernel --root DIR [--log trap,missing,load,vm,path] [-e KEY=VALUE]... "
           "[--panel-port N] [--refresh HZ] [--gpu SOCKET | --gpu-record FILE] [--gpu-not PROGRAM]... "
-          "[--scratch DIR] [--battery-socket PATH] "
+          "[--camera] [--scratch DIR] [--battery-socket PATH] "
           "/guest/program [args...]\n");
   exit(2);
 }
@@ -129,6 +130,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(argv[i], "--gpu-record") && i + 1 < argc) gpu_record = argv[++i];
     else if (!strcmp(argv[i], "--gpu") && i + 1 < argc) gpu_host = argv[++i];
     else if (!strcmp(argv[i], "--gpu-not") && i + 1 < argc) gpu::keep_from(argv[++i]);
+    else if (!strcmp(argv[i], "--camera")) iokit::enable_camera();
     else if (!strcmp(argv[i], "--scratch") && i + 1 < argc) scratch = argv[++i];
     else if (!strcmp(argv[i], "--only") && i + 1 < argc) snprintf(g_log_only, sizeof g_log_only, "%s", argv[++i]);
     else usage();
