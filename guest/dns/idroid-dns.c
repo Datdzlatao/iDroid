@@ -28,13 +28,13 @@ int main(void) {
   dispatch_main();
 }
 
-static void add_record(xpc_object_t results, const char* name, int type, const void* addr) {
+static void add_record(xpc_object_t results, const char* name, int type, const void* addr, size_t addr_len) {
   xpc_object_t rr = xpc_dictionary_create(NULL, NULL, 0);
   xpc_dictionary_set_uint64(rr, "flags", 2);
   xpc_dictionary_set_uint64(rr, "rclass", 1);
   xpc_dictionary_set_uint64(rr, "interface_index", 0);
   xpc_dictionary_set_int64(rr, "error", addr ? 0 : -65554);
-  xpc_dictionary_set_data(rr, "rdata", addr ? addr : "", addr ? 4 : 0);
+  xpc_dictionary_set_data(rr, "rdata", addr ? addr : "", addr ? addr_len : 0);
   xpc_dictionary_set_uint64(rr, "rtype", type);
   xpc_dictionary_set_string(rr, "rname", name);
   xpc_dictionary_set_uint64(rr, "rprotocol", 1);
@@ -74,16 +74,22 @@ static void answer(xpc_connection_t peer, xpc_object_t request) {
   q.want_svcb = xpc_dictionary_get_value(params, "service_scheme") != NULL;
   xpc_retain(peer);
   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-    uint32_t addresses[16] = {0};
-    size_t len = sizeof addresses;
-    if (sysctlbyname("net.idroid.resolve4", addresses, &len, (void*)q.host, q.host_len) ||
-        len < 4 || !addresses[0])
-      len = 0;
+    uint32_t addr4[16] = {0};
+    size_t len4 = sizeof addr4;
+    if (sysctlbyname("net.idroid.resolve4", addr4, &len4, (void*)q.host, q.host_len) ||
+        len4 < 4 || !addr4[0])
+      len4 = 0;
+    uint8_t addr6[16][16] = {{0}};
+    size_t len6 = sizeof addr6;
+    if (sysctlbyname("net.idroid.resolve6", addr6, &len6, (void*)q.host, q.host_len) ||
+        len6 < 16)
+      len6 = 0;
     xpc_object_t results = xpc_array_create(NULL, 0);
-    if (q.want_svcb) add_record(results, q.name, 65, NULL);
-    add_record(results, q.name, 28, NULL);
-    if (!len) add_record(results, q.name, 1, NULL);
-    for (size_t i = 0; i < len / 4; ++i) add_record(results, q.name, 1, &addresses[i]);
+    if (q.want_svcb) add_record(results, q.name, 65, NULL, 0);
+    if (len6 < 16) add_record(results, q.name, 28, NULL, 0);
+    for (size_t i = 0; i < len6 / 16; ++i) add_record(results, q.name, 28, addr6[i], 16);
+    if (len4 < 4) add_record(results, q.name, 1, NULL, 0);
+    for (size_t i = 0; i < len4 / 4; ++i) add_record(results, q.name, 1, &addr4[i], 4);
     xpc_object_t event = xpc_dictionary_create(NULL, NULL, 0);
     xpc_dictionary_set_uint64(event, "id", q.req_id);
     xpc_dictionary_set_value(event, "results", results);

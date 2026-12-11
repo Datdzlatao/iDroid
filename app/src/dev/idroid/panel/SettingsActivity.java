@@ -3,6 +3,7 @@
 package dev.idroid.panel;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -44,8 +45,8 @@ public final class SettingsActivity extends Activity {
     private TextView back, title;
     private LinearLayout body;
     private ScrollView scroll;
-    private TextView updateDetail, logsDetail;
-    private boolean checking, collecting;
+    private TextView updateDetail, logsDetail, gpuDriverDetail, turnipUbwcDetail, restartDetail;
+    private boolean checking, collecting, restarting;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -124,7 +125,7 @@ public final class SettingsActivity extends Activity {
 
     private void render() {
         body.removeAllViews();
-        updateDetail = logsDetail = null;
+        updateDetail = logsDetail = gpuDriverDetail = turnipUbwcDetail = restartDetail = null;
         switch (page) {
             case MAIN: main(); break;
             case ABOUT: about(); break;
@@ -140,6 +141,15 @@ public final class SettingsActivity extends Activity {
         LinearLayout g = group(null);
         updateDetail = row(g, getString(R.string.settings_update), getString(R.string.settings_version, version()), v -> checkUpdate());
         if (checking) updateDetail.setText(R.string.update_checking);
+        g = group(getString(R.string.settings_graphics));
+        if (Gpu.hasHost(this)) {
+            gpuDriverDetail = row(g, getString(R.string.settings_gpu_driver), gpuDriverSummary(), v -> chooseGpuDriver());
+            if (Gpu.hasTurnip(this)) {
+                turnipUbwcDetail = row(g, getString(R.string.settings_turnip_ubwc), turnipUbwcSummary(), v -> toggleTurnipUbwc());
+            }
+        }
+        restartDetail = row(g, getString(R.string.settings_restart_ios), getString(R.string.settings_restart_ios_detail), v -> restartIos());
+        if (restarting && restartDetail != null) restartDetail.setText(R.string.settings_restarting);
         g = group(null);
         row(g, getString(R.string.settings_feedback), getString(R.string.settings_feedback_detail), v -> feedback());
         logsDetail = row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail), v -> shareLogs());
@@ -254,6 +264,94 @@ public final class SettingsActivity extends Activity {
         });
     }
 
+    private String gpuDriverSummary() {
+        String mode = Gpu.driverMode(this);
+        String label;
+        if (Gpu.MODE_TURNIP.equals(mode)) label = getString(R.string.settings_gpu_turnip);
+        else if (Gpu.MODE_SYSTEM.equals(mode)) label = getString(R.string.settings_gpu_system);
+        else if (Gpu.MODE_CPU.equals(mode)) label = getString(R.string.settings_gpu_cpu);
+        else label = getString(R.string.settings_gpu_auto);
+        if (!Gpu.MODE_CPU.equals(mode)) {
+            String active = Gpu.activeDriver(this);
+            if (!active.isEmpty()) label = getString(R.string.settings_gpu_active, label, active);
+        }
+        return label;
+    }
+
+    private void chooseGpuDriver() {
+        final boolean hasTurnip = Gpu.hasTurnip(this);
+        final String[] modes = hasTurnip
+                ? new String[] {Gpu.MODE_AUTO, Gpu.MODE_TURNIP, Gpu.MODE_SYSTEM, Gpu.MODE_CPU}
+                : new String[] {Gpu.MODE_AUTO, Gpu.MODE_SYSTEM, Gpu.MODE_CPU};
+        final CharSequence[] labels = hasTurnip
+                ? new CharSequence[] {
+                        getString(R.string.settings_gpu_auto),
+                        getString(R.string.settings_gpu_turnip),
+                        getString(R.string.settings_gpu_system),
+                        getString(R.string.settings_gpu_cpu)}
+                : new CharSequence[] {
+                        getString(R.string.settings_gpu_auto),
+                        getString(R.string.settings_gpu_system),
+                        getString(R.string.settings_gpu_cpu)};
+        String current = Gpu.driverMode(this);
+        int checked = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checked = i;
+                break;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_gpu_driver_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    Gpu.setDriverMode(this, modes[which]);
+                    if (gpuDriverDetail != null) {
+                        gpuDriverDetail.setText(gpuDriverSummary());
+                        gpuDriverDetail.setTextColor(GREY);
+                    }
+                    if (restartDetail != null) {
+                        restartDetail.setText(R.string.settings_gpu_restart_hint);
+                        restartDetail.setTextColor(GREEN);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String turnipUbwcSummary() {
+        return getString(Gpu.turnipUbwc(this) ? R.string.settings_turnip_ubwc_on : R.string.settings_turnip_ubwc_off);
+    }
+
+    private void toggleTurnipUbwc() {
+        Gpu.setTurnipUbwc(this, !Gpu.turnipUbwc(this));
+        if (turnipUbwcDetail != null) turnipUbwcDetail.setText(turnipUbwcSummary());
+        if (restartDetail != null) {
+            restartDetail.setText(R.string.settings_gpu_restart_hint);
+            restartDetail.setTextColor(GREEN);
+        }
+    }
+
+    private void restartIos() {
+        if (restarting) return;
+        restarting = true;
+        if (restartDetail != null) {
+            restartDetail.setText(R.string.settings_restarting);
+            restartDetail.setTextColor(GREY);
+        }
+        new Thread(() -> {
+            Kernel.shutdown();
+            runOnUiThread(() -> {
+                restarting = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (restartDetail != null) {
+                    restartDetail.setText(R.string.settings_restart_done);
+                    restartDetail.setTextColor(GREEN);
+                }
+            });
+        }, "restart-ios").start();
+    }
+
     /** A new issue on GitHub, its text started with this device's facts. */
     /** The logs in an archive (LogShare), made on a thread of its own, then the share sheet. */
     private void shareLogs() {
@@ -309,6 +407,10 @@ public final class SettingsActivity extends Activity {
                 .append(cpu.emulated == null ? "" : ", in software: " + cpu.emulated).append('\n');
         s.append("- Setup: ").append(Setup.needed(c) ? "not done" : "done")
                 .append(", firmware ").append(Kernel.hasFirmware(c) ? "installed" : "not installed").append('\n');
+        String activeGpu = Gpu.activeDriver(c);
+        s.append("- GPU: mode=").append(Gpu.driverMode(c));
+        if (!activeGpu.isEmpty()) s.append(" (active=").append(activeGpu).append(')');
+        s.append(", turnip_ubwc=").append(Gpu.turnipUbwc(c) ? "on" : "off").append('\n');
         return s.toString();
     }
 

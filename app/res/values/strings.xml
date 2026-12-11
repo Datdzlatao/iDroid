@@ -128,6 +128,22 @@
     <string name="settings_title">Settings</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_update">Check for updates</string>
+    <string name="settings_graphics">Graphics &amp; Runtime</string>
+    <string name="settings_gpu_driver">GPU driver</string>
+    <string name="settings_gpu_driver_title">Choose GPU driver</string>
+    <string name="settings_gpu_auto">Auto (recommended)</string>
+    <string name="settings_gpu_turnip">Mesa Turnip (Vulkan)</string>
+    <string name="settings_gpu_system">System Vulkan driver</string>
+    <string name="settings_gpu_cpu">CPU rendering (no GPU)</string>
+    <string name="settings_gpu_active">%1$s · last used: %2$s</string>
+    <string name="settings_gpu_restart_hint">Restart iOS to apply the graphics change</string>
+    <string name="settings_turnip_ubwc">Turnip UBWC compression</string>
+    <string name="settings_turnip_ubwc_on">Enabled (enable_tp_ubwc_flag_hint=1)</string>
+    <string name="settings_turnip_ubwc_off">Off (TU_DEBUG=noubwc, safer)</string>
+    <string name="settings_restart_ios">Restart iOS</string>
+    <string name="settings_restart_ios_detail">Stop iOS and GPU processes so the next open starts fresh</string>
+    <string name="settings_restarting">Stopping iOS…</string>
+    <string name="settings_restart_done">Stopped. Reopen iDroid to boot iOS.</string>
     <string name="settings_feedback">Report a problem</string>
     <string name="settings_feedback_detail">On GitHub, with this device\'s details filled in</string>
     <string name="settings_logs">Share logs</string>

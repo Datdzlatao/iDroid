@@ -3,6 +3,7 @@
 package dev.idroid.panel;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.hardware.display.DisplayManager;
 import android.util.Log;
 import android.view.Display;
@@ -49,17 +50,60 @@ final class Gpu {
     private static final String SHIM = "libidroid_vulkan.so";
     /** Beside the root: the driver the last host that took a device had, "turnip" or "system". */
     private static final String DRIVER = "gpu-driver";
+    private static final String PREFS = "gpu", KEY_MODE = "driver_mode", KEY_UBWC = "turnip_ubwc";
+    static final String MODE_AUTO = "auto", MODE_TURNIP = "turnip", MODE_SYSTEM = "system", MODE_CPU = "cpu";
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    static boolean hasHost(Context c) {
+        return new File(c.getApplicationInfo().nativeLibraryDir, HOST).exists();
+    }
+
+    static boolean hasTurnip(Context c) {
+        File libs = new File(c.getApplicationInfo().nativeLibraryDir);
+        return new File(libs, TURNIP).exists() && new File(libs, SHIM).exists();
+    }
+
+    static String driverMode(Context c) {
+        String m = prefs(c).getString(KEY_MODE, MODE_AUTO);
+        if (MODE_TURNIP.equals(m) || MODE_SYSTEM.equals(m) || MODE_CPU.equals(m)) return m;
+        return MODE_AUTO;
+    }
+
+    static void setDriverMode(Context c, String mode) {
+        String clean = MODE_TURNIP.equals(mode) || MODE_SYSTEM.equals(mode) || MODE_CPU.equals(mode)
+                ? mode : MODE_AUTO;
+        prefs(c).edit().putString(KEY_MODE, clean).apply();
+    }
+
+    static boolean turnipUbwc(Context c) {
+        return prefs(c).getBoolean(KEY_UBWC, false);
+    }
+
+    static void setTurnipUbwc(Context c, boolean on) {
+        prefs(c).edit().putBoolean(KEY_UBWC, on).apply();
+    }
+
+    static String activeDriver(Context c) {
+        List<String> lines = Kernel.lines(new File(Kernel.home(c), DRIVER));
+        if (lines.isEmpty()) return "";
+        String d = lines.get(0);
+        return "turnip".equals(d) || "system".equals(d) ? d : "";
+    }
 
     /**
      * Starts the host and returns ikernel's options for a boot that draws with it; none
      * where there is no host to start (a package built without it, a file `no-gpu` beside
-     * the root, a GPU the library does not take): iOS then draws on the CPU. The driver the
-     * last boot's host had is tried first, then the other, where the package carries Turnip.
+     * the root, CPU mode selected, or a GPU the library does not take): iOS then draws on
+     * the CPU.
      */
     static List<String> start(Context c, File home) {
         String libs = c.getApplicationInfo().nativeLibraryDir;
         File host = new File(libs, HOST);
-        if (!host.exists() || new File(home, "no-gpu").exists()) return Collections.emptyList();
+        if (!host.exists() || new File(home, "no-gpu").exists() || MODE_CPU.equals(driverMode(c)))
+            return Collections.emptyList();
         File dir = new File(home, "gpu"), log = new File(home, "gpu-host.log");
         new File(dir, "tmp").mkdirs();
         try {
@@ -143,8 +187,16 @@ final class Gpu {
      * own first).
      */
     private static List<Boolean> drivers(Context c, File home) {
-        File libs = new File(c.getApplicationInfo().nativeLibraryDir);
-        boolean carried = new File(libs, TURNIP).exists() && new File(libs, SHIM).exists();
+        boolean carried = hasTurnip(c);
+        if (home != null) {
+            String mode = driverMode(c);
+            if (MODE_TURNIP.equals(mode) && carried) {
+                return java.util.Arrays.asList(true, false);
+            }
+            if (MODE_SYSTEM.equals(mode)) {
+                return carried ? java.util.Arrays.asList(false, true) : Collections.singletonList(false);
+            }
+        }
         boolean last = carried && home != null
                 && Kernel.lines(new File(home, DRIVER)).equals(java.util.Arrays.asList("turnip", stamp(c)));
         List<Boolean> order = new ArrayList<>();
@@ -155,18 +207,20 @@ final class Gpu {
 
     /**
      * The host's options for a driver: none for the device's own; for Turnip, --driver, and
-     * Turnip's buffers uncompressed (TU_DEBUG=noubwc). What Turnip writes UBWC-compressed the
-     * system's driver reads right only where both set TP_UBWC_FLAG_HINT alike, which the app
-     * cannot read: where they differ (Mesa leaves it off for the Adreno 740, the system drivers of
-     * recent firmware set it) SurfaceFlinger shows diamond-shaped black dots, worst while it
-     * composites another app's window over this one on the GPU. Uncompressed, nothing depends on
-     * the hint. gpu-host.args, after these, can turn compression back on where the firmware's
-     * hint is known (docs/gpu/adreno-740-turnip.md).
+     * Turnip's buffers uncompressed (TU_DEBUG=noubwc) unless `turnipUbwc` enables UBWC with
+     * `FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1` for devices whose system driver sets the
+     * hint (Adreno 740/750 on recent firmware).
      */
     private static List<String> driver(Context c, boolean turnip) {
         List<String> o = new ArrayList<>();
         if (!turnip) return o;
-        Collections.addAll(o, "--env", "TU_DEBUG=noubwc", "--driver", c.getApplicationInfo().nativeLibraryDir);
+        if (turnipUbwc(c)) {
+            Collections.addAll(o, "--env", "FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1",
+                    "--driver", c.getApplicationInfo().nativeLibraryDir);
+        } else {
+            Collections.addAll(o, "--env", "TU_DEBUG=noubwc",
+                    "--driver", c.getApplicationInfo().nativeLibraryDir);
+        }
         return o;
     }
 

@@ -369,16 +369,26 @@ Sys socket_option(int fd, const uint64_t* a, bool get) {
 }
 
 // A UDP connect selects a route without sending any packets.
-bool ipv4_route() {
+bool has_route() {
   int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+  if (fd >= 0) {
+    sockaddr_in dst{};
+    dst.sin_family = AF_INET;
+    dst.sin_port = htons(80);
+    dst.sin_addr.s_addr = htonl(0xc0000201);
+    bool ok = connect(fd, reinterpret_cast<sockaddr*>(&dst), sizeof dst) == 0;
+    close(fd);
+    if (ok) return true;
+  }
+  fd = socket(AF_INET6, SOCK_DGRAM | SOCK_CLOEXEC, 0);
   if (fd < 0) return false;
-  sockaddr_in dst{};
-  dst.sin_family = AF_INET;
-  dst.sin_port = htons(80);
-  dst.sin_addr.s_addr = htonl(0xc0000201);
-  bool ok = connect(fd, reinterpret_cast<sockaddr*>(&dst), sizeof dst) == 0;
+  sockaddr_in6 dst6{};
+  dst6.sin6_family = AF_INET6;
+  dst6.sin6_port = htons(80);
+  inet_pton(AF_INET6, "2001:db8::1", &dst6.sin6_addr);
+  bool ok6 = connect(fd, reinterpret_cast<sockaddr*>(&dst6), sizeof dst6) == 0;
   close(fd);
-  return ok;
+  return ok6;
 }
 
 Sys necp_action(const uint64_t* a) {
@@ -416,7 +426,7 @@ Sys necp_action(const uint64_t* a) {
       if (!memcmp(id, empty, 16)) return Sys::fail(d::ENOENT_);
       // NECP results use packed TLVs with a one-byte type and a native 32-bit length.
       struct __attribute__((packed)) Field { uint8_t type; uint32_t length, value; };
-      bool up = ipv4_route();
+      bool up = has_route();
       Field result[] = {{7, 4, up ? 0x24u : 0u}, {2, 4, 1}, {5, 4, kInterfaceIndex}, {10, 4, 1500}};
       if (size < sizeof result) return Sys::fail(d::ERANGE_);
       memcpy(buf, result, sizeof result);
@@ -430,13 +440,25 @@ Sys necp_action(const uint64_t* a) {
     default: return Sys::fail(d::ENOTSUP_);
   }
 }
-}  // namespace
 
-void net_fd_closed(int fd) { set_inert_ctl(fd, false); }
+bool recv_all(int fd, void* dst, size_t len) {
+  auto* p = static_cast<uint8_t*>(dst);
+  size_t done = 0;
+  while (done < len) {
+    ssize_t r = recv(fd, p + done, len - done, MSG_WAITALL);
+    if (r < 0) {
+      if (errno == EINTR) continue;
+      return false;
+    }
+    if (r == 0) return false;
+    done += static_cast<size_t>(r);
+  }
+  return true;
+}
 
 // The static NDK resolver cannot query this phone's DNS. Use Android's resolver
-// socket for AF_INET / SOCK_STREAM results, with the app's default network.
-Sys resolve4(const uint64_t* a) {
+// socket for AF_INET / AF_INET6 SOCK_STREAM results, with the app's default network.
+Sys resolve_family(const uint64_t* a, int af) {
   if (!a[5] || a[5] > 254) return Sys::fail(d::EINVAL_);
   if (!vm::range_in_guest(a[4], a[5]) || !vm::range_in_guest(a[3], sizeof(size_t)))
     return Sys::fail(d::EFAULT_);
@@ -455,27 +477,63 @@ Sys resolve4(const uint64_t* a) {
   setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
   sockaddr_un server{AF_UNIX, "/dev/socket/dnsproxyd"};
   char query[320];
-  int n = snprintf(query, sizeof query, "getaddrinfo %.*s ^ 0 2 1 6 0", int(a[5]), name) + 1;
-  char status[4];
-  if (connect(fd, reinterpret_cast<sockaddr*>(&server), sizeof server) == 0 &&
-      send(fd, query, n, MSG_NOSIGNAL) == n && recv(fd, status, 4, MSG_WAITALL) == 4 &&
-      !memcmp(status, "222", 4)) {
-    // Presence, flags, family, type, protocol and address length are big-endian.
-    // The sockaddr itself is native. No canonical name was requested.
-    uint32_t present;
-    struct Result { uint32_t header[5]; sockaddr_in addr; uint32_t canon_len; } result;
-    static_assert(sizeof(Result) == 40);
-    while (*len + 4 <= cap && recv(fd, &present, sizeof present, MSG_WAITALL) == sizeof present && present &&
-           recv(fd, &result, sizeof result, MSG_WAITALL) == sizeof result &&
-           ntohl(result.header[4]) == sizeof(sockaddr_in) &&
-           result.addr.sin_family == AF_INET && !result.canon_len) {
-      memcpy(gp<uint8_t>(a[2]) + *len, &result.addr.sin_addr, 4);
-      *len += 4;
+  int family = af == AF_INET ? 2 : 10;
+  int n = snprintf(query, sizeof query, "getaddrinfo %.*s ^ 0 %d 1 6 0", int(a[5]), name, family) + 1;
+  char status[4]{};
+  if (connect(fd, reinterpret_cast<sockaddr*>(&server), sizeof server) != 0 ||
+      send(fd, query, n, MSG_NOSIGNAL) != n || !recv_all(fd, status, 4) ||
+      memcmp(status, "222", 4) != 0) {
+    ILOG(kMissing, "dnsproxyd af=%d host=%.*s failed (errno=%d status=%.3s)",
+         af, int(a[5]), name, errno, status);
+    close(fd);
+    return Sys::ok();
+  }
+  // Presence, flags, family, type, protocol, address length and canon_len are big-endian.
+  // The sockaddr itself is native.
+  uint32_t present = 0;
+  while (recv_all(fd, &present, sizeof present) && present) {
+    uint32_t header[5]{};
+    if (!recv_all(fd, header, sizeof header)) break;
+    uint32_t addrlen = ntohl(header[4]);
+    if (addrlen == 0 || addrlen > sizeof(sockaddr_storage)) break;
+    sockaddr_storage sa{};
+    if (!recv_all(fd, &sa, addrlen)) break;
+    uint32_t canon_len_be = 0;
+    if (!recv_all(fd, &canon_len_be, sizeof canon_len_be)) break;
+    uint32_t canon_len = ntohl(canon_len_be);
+    if (canon_len > 4096) break;
+    uint8_t discard[256];
+    uint32_t left = canon_len;
+    bool drained = true;
+    while (left > 0) {
+      uint32_t chunk = std::min<uint32_t>(left, sizeof discard);
+      if (!recv_all(fd, discard, chunk)) { drained = false; break; }
+      left -= chunk;
+    }
+    if (!drained) break;
+    if (af == AF_INET) {
+      if (addrlen == sizeof(sockaddr_in) && sa.ss_family == AF_INET && *len + 4 <= cap) {
+        auto* sin = reinterpret_cast<const sockaddr_in*>(&sa);
+        memcpy(gp<uint8_t>(a[2]) + *len, &sin->sin_addr, 4);
+        *len += 4;
+      }
+    } else if (af == AF_INET6) {
+      if (addrlen == sizeof(sockaddr_in6) && sa.ss_family == AF_INET6 && *len + 16 <= cap) {
+        auto* sin6 = reinterpret_cast<const sockaddr_in6*>(&sa);
+        memcpy(gp<uint8_t>(a[2]) + *len, &sin6->sin6_addr, 16);
+        *len += 16;
+      }
     }
   }
   close(fd);
   return Sys::ok();
 }
+}  // namespace
+
+void net_fd_closed(int fd) { set_inert_ctl(fd, false); }
+
+Sys resolve4(const uint64_t* a) { return resolve_family(a, AF_INET); }
+Sys resolve6(const uint64_t* a) { return resolve_family(a, AF_INET6); }
 
 bool net_call(int n, const uint64_t* a, Sys* out) {
   int fd = a[0];
@@ -511,9 +569,12 @@ bool net_call(int n, const uint64_t* a, Sys* out) {
       int e = dst.read(ep.dst, ep.dst_len);
       // WebKit retries QUIC path migration indefinitely without NECP flow
       // registrations. Let its TCP candidate win before it starts migrating.
-      if (!e && dst.storage.ss_family == AF_INET &&
-          reinterpret_cast<sockaddr_in*>(dst.ptr())->sin_port == htons(443) &&
-          std::string_view(g_exe_path).ends_with("/com.apple.WebKit.Networking")) {
+      bool is_https = false;
+      if (!e && dst.storage.ss_family == AF_INET)
+        is_https = reinterpret_cast<sockaddr_in*>(dst.ptr())->sin_port == htons(443);
+      else if (!e && dst.storage.ss_family == AF_INET6)
+        is_https = reinterpret_cast<sockaddr_in6*>(dst.ptr())->sin6_port == htons(443);
+      if (is_https && std::string_view(g_exe_path).ends_with("/com.apple.WebKit.Networking")) {
         int type;
         socklen_t length = sizeof type;
         if (!getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &length) && type == SOCK_DGRAM)

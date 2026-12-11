@@ -126,6 +126,22 @@
     <string name="settings_title">设置</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="settings_update">检查更新</string>
+    <string name="settings_graphics">图形与运行</string>
+    <string name="settings_gpu_driver">GPU 驱动</string>
+    <string name="settings_gpu_driver_title">选择 GPU 驱动</string>
+    <string name="settings_gpu_auto">自动（推荐）</string>
+    <string name="settings_gpu_turnip">Mesa Turnip (Vulkan)</string>
+    <string name="settings_gpu_system">系统 Vulkan 驱动</string>
+    <string name="settings_gpu_cpu">CPU 渲染（不使用 GPU）</string>
+    <string name="settings_gpu_active">%1$s · 上次使用：%2$s</string>
+    <string name="settings_gpu_restart_hint">重启 iOS 以应用图形设置更改</string>
+    <string name="settings_turnip_ubwc">Turnip UBWC 压缩</string>
+    <string name="settings_turnip_ubwc_on">已开启 (enable_tp_ubwc_flag_hint=1)</string>
+    <string name="settings_turnip_ubwc_off">已关闭 (TU_DEBUG=noubwc，更稳妥)</string>
+    <string name="settings_restart_ios">重启 iOS</string>
+    <string name="settings_restart_ios_detail">停止 iOS 与 GPU 进程，下次打开时重新启动</string>
+    <string name="settings_restarting">正在停止 iOS…</string>
+    <string name="settings_restart_done">已停止。重新打开 iDroid 即可启动 iOS。</string>
     <string name="settings_feedback">反馈问题</string>
     <string name="settings_feedback_detail">在 GitHub 上提交，自动附上这台设备的信息</string>
     <string name="settings_logs">分享日志</string>
