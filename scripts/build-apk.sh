@@ -17,7 +17,7 @@ O=build/apk
 # VERSION_CODE give them.
 if [ -z "$VERSION_NAME" ]; then
   VERSION_NAME="$(git describe --tags --match 'v[0-9]*' --dirty 2>/dev/null | sed 's/^v//')"
-  [ -n "$VERSION_NAME" ] || { VERSION_NAME=0.0-unknown; echo "build-apk.sh: no git tag: version $VERSION_NAME"; }
+  [ -n "$VERSION_NAME" ] || { VERSION_NAME=0.0-unknown; echo "build-apk.sh: version $VERSION_NAME (git tag absent)"; }
 fi
 if [ -z "$VERSION_CODE" ]; then
   VERSION_CODE="$(git rev-list --count HEAD 2>/dev/null)"
