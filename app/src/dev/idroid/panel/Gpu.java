@@ -50,8 +50,11 @@ final class Gpu {
     private static final String SHIM = "libidroid_vulkan.so";
     /** Beside the root: the driver the last host that took a device had, "turnip" or "system". */
     private static final String DRIVER = "gpu-driver";
-    private static final String PREFS = "gpu", KEY_MODE = "driver_mode", KEY_UBWC = "turnip_ubwc";
+    private static final String PREFS = "gpu", KEY_MODE = "driver_mode", KEY_UBWC = "turnip_ubwc",
+            KEY_RENDERBOX = "gpu_renderbox", KEY_REFRESH = "refresh_hz",
+            KEY_REDUCE_TRANSPARENCY = "reduce_transparency", KEY_REDUCE_MOTION = "reduce_motion";
     static final String MODE_AUTO = "auto", MODE_TURNIP = "turnip", MODE_SYSTEM = "system", MODE_CPU = "cpu";
+    static final String RB_AUTO = "auto", RB_ON = "on", RB_OFF = "off";
 
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -84,6 +87,54 @@ final class Gpu {
 
     static void setTurnipUbwc(Context c, boolean on) {
         prefs(c).edit().putBoolean(KEY_UBWC, on).apply();
+    }
+
+    static boolean hasRenderBoxPref(Context c) {
+        return prefs(c).contains(KEY_RENDERBOX);
+    }
+
+    static boolean useRenderBoxGpu(Context c, boolean turnip) {
+        if (prefs(c).contains(KEY_RENDERBOX)) return prefs(c).getBoolean(KEY_RENDERBOX, false);
+        return turnip;
+    }
+
+    static String renderBoxMode(Context c) {
+        if (!prefs(c).contains(KEY_RENDERBOX)) return RB_AUTO;
+        return prefs(c).getBoolean(KEY_RENDERBOX, false) ? RB_ON : RB_OFF;
+    }
+
+    static void setRenderBoxMode(Context c, String mode) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (RB_ON.equals(mode)) e.putBoolean(KEY_RENDERBOX, true);
+        else if (RB_OFF.equals(mode)) e.putBoolean(KEY_RENDERBOX, false);
+        else e.remove(KEY_RENDERBOX);
+        e.apply();
+    }
+
+    static int refreshHz(Context c) {
+        int hz = prefs(c).getInt(KEY_REFRESH, 0);
+        return hz == 60 || hz == 90 || hz == 120 ? hz : 0;
+    }
+
+    static void setRefreshHz(Context c, int hz) {
+        int clean = hz == 60 || hz == 90 || hz == 120 ? hz : 0;
+        prefs(c).edit().putInt(KEY_REFRESH, clean).apply();
+    }
+
+    static boolean reduceTransparency(Context c) {
+        return prefs(c).getBoolean(KEY_REDUCE_TRANSPARENCY, true);
+    }
+
+    static void setReduceTransparency(Context c, boolean on) {
+        prefs(c).edit().putBoolean(KEY_REDUCE_TRANSPARENCY, on).apply();
+    }
+
+    static boolean reduceMotion(Context c) {
+        return prefs(c).getBoolean(KEY_REDUCE_MOTION, false);
+    }
+
+    static void setReduceMotion(Context c, boolean on) {
+        prefs(c).edit().putBoolean(KEY_REDUCE_MOTION, on).apply();
     }
 
     static String activeDriver(Context c) {
@@ -127,7 +178,7 @@ final class Gpu {
                 if (listens(p, log, from, SOCKET)) {
                     Log.i(TAG, "the GPU's host is up (" + (turnip ? "Turnip" : "the device's driver") + ")");
                     remember(c, home, turnip);
-                    return options(c);
+                    return options(c, turnip);
                 }
                 boolean ended = end(p);
                 Log.w(TAG, "the GPU's host did not start with " + (turnip ? "Turnip" : "the device's driver"));
@@ -291,19 +342,23 @@ final class Gpu {
     }
 
     /** What scripts/boot-gpu.sh gives ikernel, and why, is said there. */
-    private static List<String> options(Context c) {
+    private static List<String> options(Context c, boolean turnip) {
         List<String> o = new ArrayList<>();
         Collections.addAll(o, "--gpu", SOCKET, "--gpu-not", "cameracaptured",
                 "--guest-env", "CA_DISABLE_PRECOMPILED_PIPELINES=1",
-                "--guest-env", "CA_DISABLE_COMPRESSED_CG_IMAGES=1",
-                "--guest-env", "RB_DISABLE_GPU=1",
-                "--guest-env", "CA_DISABLE_COMPUTE_BLUR=1",
+                "--guest-env", "CA_DISABLE_COMPRESSED_CG_IMAGES=1");
+        if (!useRenderBoxGpu(c, turnip)) Collections.addAll(o, "--guest-env", "RB_DISABLE_GPU=1");
+        Collections.addAll(o, "--guest-env", "CA_DISABLE_COMPUTE_BLUR=1",
                 "--guest-env", "CA_DISABLE_BACKDROP_COMPUTE=1");
-        // iOS draws as often as this screen refreshes at its fastest.
-        float fastest = 0;
-        Display d = c.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
-        if (d != null) for (Display.Mode m : d.getSupportedModes()) fastest = Math.max(fastest, m.getRefreshRate());
-        if (Math.round(fastest) > 60) Collections.addAll(o, "--refresh", String.valueOf(Math.round(fastest)));
+        int hz = refreshHz(c);
+        if (hz == 0) {
+            // iOS draws as often as this screen refreshes at its fastest.
+            float fastest = 0;
+            Display d = c.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+            if (d != null) for (Display.Mode m : d.getSupportedModes()) fastest = Math.max(fastest, m.getRefreshRate());
+            hz = Math.round(fastest);
+        }
+        if (hz > 60) Collections.addAll(o, "--refresh", String.valueOf(hz));
         return o;
     }
 

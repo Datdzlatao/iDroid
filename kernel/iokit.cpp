@@ -1177,7 +1177,8 @@ struct HidService {
 };
 std::mutex g_hid_lock;
 std::vector<HidService> g_hid;   // the services with a client
-struct { bool down, from_edge; int source; float x, y; } g_fingers[5];
+constexpr uint32_t kMaxFingers = 10;
+struct { bool down, from_edge; int source; float x, y; } g_fingers[kMaxFingers];
 
 // The service of a node (made on first use), or of a usage page. Lock held.
 HidService* hid_service(int node) {
@@ -1313,7 +1314,7 @@ constexpr uint32_t kHidOptAbsolute = 1;
 // A touch becomes what a digitizer driver reports: a hand event (the collection) with one
 // finger event per contact.
 void touch_from_host(HidService& d, uint32_t finger, uint32_t phase, float x, float y, uint64_t time_ns) {
-  if (finger >= 5 || phase > 3) return;
+  if (finger >= kMaxFingers || phase > 3) return;
   auto& f = g_fingers[finger];
   if ((phase == 0) == f.down) return;  // a second down, or a move or up with no contact
   f.x = x < 0 ? 0 : x > 1 ? 1 : x;
@@ -1340,7 +1341,7 @@ void touch_from_host(HidService& d, uint32_t finger, uint32_t phase, float x, fl
     HidEventHeader h;
     HidDigitizerEventData e;
   } __attribute__((packed));
-  Element q[6] = {};
+  Element q[kMaxFingers + 1] = {};
   HidEventHeader head{};
   const uint64_t arrived = mach_time_now();
   head.timestamp = mach_time_of(time_ns);
@@ -1356,7 +1357,7 @@ void touch_from_host(HidService& d, uint32_t finger, uint32_t phase, float x, fl
   hand.transducer_type = kHand;
   hand.event_mask = change & ~kFromEdgeTip;
   uint32_t n = 1;
-  for (uint32_t k = 0; k < 5; ++k) {
+  for (uint32_t k = 0; k < kMaxFingers; ++k) {
     auto& g = g_fingers[k];
     bool changed = k == finger;
     if (!g.down && !changed) continue;
@@ -1412,13 +1413,13 @@ void input_from_host(const hostlink::Input& in) {
     HidService* d = hid_service_for_page(kUsagePageDigitizer);
     if (!d) return;
     if (in.kind == hostlink::Input::kDisconnected) {
-      for (uint32_t i = 0; i < 5; ++i) {
+      for (uint32_t i = 0; i < kMaxFingers; ++i) {
         auto& f = g_fingers[i];
         if (f.down && f.source == in.source) touch_from_host(*d, i, 3, f.x, f.y, 0);
       }
       return;
     }
-    if (in.a >= 5) return;
+    if (in.a >= kMaxFingers) return;
     auto& f = g_fingers[in.a];
     if (in.b == 0) {
       // A new panel may already be taking input while the old connection is closing.

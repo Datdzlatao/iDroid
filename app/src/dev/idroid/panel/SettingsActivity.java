@@ -45,7 +45,8 @@ public final class SettingsActivity extends Activity {
     private TextView back, title;
     private LinearLayout body;
     private ScrollView scroll;
-    private TextView updateDetail, logsDetail, gpuDriverDetail, turnipUbwcDetail, restartDetail;
+    private TextView updateDetail, logsDetail, gpuDriverDetail, turnipUbwcDetail, renderBoxDetail,
+            refreshDetail, transparencyDetail, motionDetail, restartDetail;
     private boolean checking, collecting, restarting;
 
     @Override
@@ -125,7 +126,8 @@ public final class SettingsActivity extends Activity {
 
     private void render() {
         body.removeAllViews();
-        updateDetail = logsDetail = gpuDriverDetail = turnipUbwcDetail = restartDetail = null;
+        updateDetail = logsDetail = gpuDriverDetail = turnipUbwcDetail = renderBoxDetail =
+                refreshDetail = transparencyDetail = motionDetail = restartDetail = null;
         switch (page) {
             case MAIN: main(); break;
             case ABOUT: about(); break;
@@ -147,7 +149,11 @@ public final class SettingsActivity extends Activity {
             if (Gpu.hasTurnip(this)) {
                 turnipUbwcDetail = row(g, getString(R.string.settings_turnip_ubwc), turnipUbwcSummary(), v -> toggleTurnipUbwc());
             }
+            renderBoxDetail = row(g, getString(R.string.settings_renderbox), renderBoxSummary(), v -> chooseRenderBox());
+            refreshDetail = row(g, getString(R.string.settings_refresh), refreshSummary(), v -> chooseRefresh());
         }
+        transparencyDetail = row(g, getString(R.string.settings_reduce_transparency), transparencySummary(), v -> toggleTransparency());
+        motionDetail = row(g, getString(R.string.settings_reduce_motion), motionSummary(), v -> toggleMotion());
         restartDetail = row(g, getString(R.string.settings_restart_ios), getString(R.string.settings_restart_ios_detail), v -> restartIos());
         if (restarting && restartDetail != null) restartDetail.setText(R.string.settings_restarting);
         g = group(null);
@@ -309,14 +315,18 @@ public final class SettingsActivity extends Activity {
                         gpuDriverDetail.setText(gpuDriverSummary());
                         gpuDriverDetail.setTextColor(GREY);
                     }
-                    if (restartDetail != null) {
-                        restartDetail.setText(R.string.settings_gpu_restart_hint);
-                        restartDetail.setTextColor(GREEN);
-                    }
+                    markRestartNeeded();
                     dialog.dismiss();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void markRestartNeeded() {
+        if (restartDetail != null) {
+            restartDetail.setText(R.string.settings_gpu_restart_hint);
+            restartDetail.setTextColor(GREEN);
+        }
     }
 
     private String turnipUbwcSummary() {
@@ -326,10 +336,94 @@ public final class SettingsActivity extends Activity {
     private void toggleTurnipUbwc() {
         Gpu.setTurnipUbwc(this, !Gpu.turnipUbwc(this));
         if (turnipUbwcDetail != null) turnipUbwcDetail.setText(turnipUbwcSummary());
-        if (restartDetail != null) {
-            restartDetail.setText(R.string.settings_gpu_restart_hint);
-            restartDetail.setTextColor(GREEN);
+        markRestartNeeded();
+    }
+
+    private String renderBoxSummary() {
+        String m = Gpu.renderBoxMode(this);
+        if (Gpu.RB_ON.equals(m)) return getString(R.string.settings_renderbox_on);
+        if (Gpu.RB_OFF.equals(m)) return getString(R.string.settings_renderbox_off);
+        return getString(R.string.settings_renderbox_auto);
+    }
+
+    private void chooseRenderBox() {
+        final String[] modes = {Gpu.RB_AUTO, Gpu.RB_ON, Gpu.RB_OFF};
+        final CharSequence[] labels = {
+                getString(R.string.settings_renderbox_auto),
+                getString(R.string.settings_renderbox_on),
+                getString(R.string.settings_renderbox_off)};
+        String current = Gpu.renderBoxMode(this);
+        int checked = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checked = i;
+                break;
+            }
         }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_renderbox_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    Gpu.setRenderBoxMode(this, modes[which]);
+                    if (renderBoxDetail != null) renderBoxDetail.setText(renderBoxSummary());
+                    markRestartNeeded();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String refreshSummary() {
+        int hz = Gpu.refreshHz(this);
+        return hz == 0 ? getString(R.string.settings_refresh_auto) : getString(R.string.settings_refresh_hz, hz);
+    }
+
+    private void chooseRefresh() {
+        final int[] rates = {0, 120, 90, 60};
+        final CharSequence[] labels = {
+                getString(R.string.settings_refresh_auto),
+                getString(R.string.settings_refresh_hz, 120),
+                getString(R.string.settings_refresh_hz, 90),
+                getString(R.string.settings_refresh_hz, 60)};
+        int current = Gpu.refreshHz(this);
+        int checked = 0;
+        for (int i = 0; i < rates.length; i++) {
+            if (rates[i] == current) {
+                checked = i;
+                break;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_refresh_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    Gpu.setRefreshHz(this, rates[which]);
+                    if (refreshDetail != null) refreshDetail.setText(refreshSummary());
+                    markRestartNeeded();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String transparencySummary() {
+        return getString(Gpu.reduceTransparency(this)
+                ? R.string.settings_reduce_transparency_on : R.string.settings_reduce_transparency_off);
+    }
+
+    private void toggleTransparency() {
+        Gpu.setReduceTransparency(this, !Gpu.reduceTransparency(this));
+        if (transparencyDetail != null) transparencyDetail.setText(transparencySummary());
+        markRestartNeeded();
+    }
+
+    private String motionSummary() {
+        return getString(Gpu.reduceMotion(this)
+                ? R.string.settings_reduce_motion_on : R.string.settings_reduce_motion_off);
+    }
+
+    private void toggleMotion() {
+        Gpu.setReduceMotion(this, !Gpu.reduceMotion(this));
+        if (motionDetail != null) motionDetail.setText(motionSummary());
+        markRestartNeeded();
     }
 
     private void restartIos() {
@@ -410,7 +504,12 @@ public final class SettingsActivity extends Activity {
         String activeGpu = Gpu.activeDriver(c);
         s.append("- GPU: mode=").append(Gpu.driverMode(c));
         if (!activeGpu.isEmpty()) s.append(" (active=").append(activeGpu).append(')');
-        s.append(", turnip_ubwc=").append(Gpu.turnipUbwc(c) ? "on" : "off").append('\n');
+        s.append(", turnip_ubwc=").append(Gpu.turnipUbwc(c) ? "on" : "off")
+                .append(", renderbox=").append(Gpu.renderBoxMode(c))
+                .append(", refresh=").append(Gpu.refreshHz(c) == 0 ? "auto" : Gpu.refreshHz(c) + "Hz")
+                .append(", reduce_transparency=").append(Gpu.reduceTransparency(c) ? "on" : "off")
+                .append(", reduce_motion=").append(Gpu.reduceMotion(c) ? "on" : "off")
+                .append('\n');
         return s.toString();
     }
 

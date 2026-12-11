@@ -140,6 +140,21 @@
     <string name="settings_turnip_ubwc">Turnip UBWC compression</string>
     <string name="settings_turnip_ubwc_on">Enabled (enable_tp_ubwc_flag_hint=1)</string>
     <string name="settings_turnip_ubwc_off">Off (TU_DEBUG=noubwc, safer)</string>
+    <string name="settings_renderbox">SwiftUI RenderBox</string>
+    <string name="settings_renderbox_title">SwiftUI RenderBox mode</string>
+    <string name="settings_renderbox_auto">Auto (GPU with Turnip, CPU otherwise)</string>
+    <string name="settings_renderbox_on">GPU (faster UI &amp; animations)</string>
+    <string name="settings_renderbox_off">CPU (safer on Qualcomm driver)</string>
+    <string name="settings_refresh">Refresh rate limit</string>
+    <string name="settings_refresh_title">Choose target refresh rate</string>
+    <string name="settings_refresh_auto">Auto (screen maximum)</string>
+    <string name="settings_refresh_hz">%1$d Hz</string>
+    <string name="settings_reduce_transparency">Reduce Transparency (faster UI)</string>
+    <string name="settings_reduce_transparency_on">Enabled (disables heavy blur stalls)</string>
+    <string name="settings_reduce_transparency_off">Off (full iOS glass blur)</string>
+    <string name="settings_reduce_motion">Reduce Motion</string>
+    <string name="settings_reduce_motion_on">Enabled (simpler transitions)</string>
+    <string name="settings_reduce_motion_off">Off (full iOS animations)</string>
     <string name="settings_restart_ios">Restart iOS</string>
     <string name="settings_restart_ios_detail">Stop iOS and GPU processes so the next open starts fresh</string>
     <string name="settings_restarting">Stopping iOS…</string>

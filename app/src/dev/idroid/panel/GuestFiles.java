@@ -33,6 +33,7 @@ final class GuestFiles {
         copy(c, "assets/audio/iDroidAudio.driver/", new File(root, "Library/Audio/Plug-Ins/HAL/iDroidAudio.driver"));
         if (copy(c, "assets/daemons/", new File(root, "usr/libexec")) > 0) daemonJobs(c, root);
         shallowFramebuffer(root);
+        uiPreferences(c, root);
         registry(c, root);
     }
 
@@ -91,14 +92,49 @@ final class GuestFiles {
         }
     }
 
+    /**
+     * Accessibility preferences (Reduce Transparency / Reduce Motion) that remove heavy
+     * iOS glass backdrop blurs and transition animations when enabled.
+     */
+    private static void uiPreferences(Context c, File root) {
+        File f = new File(root, "private/var/Managed Preferences/mobile/com.apple.Accessibility.plist");
+        boolean rt = Gpu.reduceTransparency(c), rm = Gpu.reduceMotion(c);
+        try {
+            if (!rt && !rm) {
+                if (f.exists()) f.delete();
+                return;
+            }
+            if (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs())
+                throw new IOException("no " + f.getParent());
+            StringBuilder plist = new StringBuilder();
+            plist.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+                    .append("<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n")
+                    .append("<plist version=\"1.0\">\n<dict>\n");
+            if (rt) plist.append("\t<key>EnhancedBackgroundContrastEnabled</key>\n\t<true/>\n");
+            if (rm) plist.append("\t<key>ReduceMotionEnabled</key>\n\t<true/>\n");
+            plist.append("</dict>\n</plist>\n");
+            File fresh = new File(f.getPath() + ".new");
+            try (OutputStream out = new FileOutputStream(fresh)) {
+                out.write(plist.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            fresh.setReadable(true, false);
+            if (!fresh.renameTo(f)) throw new IOException("cannot put " + f + " in place");
+        } catch (IOException e) {
+            Log.w(TAG, "cannot write accessibility preferences", e);
+        }
+    }
+
     // fwprep owns the job cache, which a firmware install replaces.
     private static void daemonJobs(Context c, File root) {
         File cache = new File(root, "System/Library/xpc/launchd.plist");
+        File stamp = new File(root, "System/Library/xpc/.launchd.pruned");
         try {
             // A binary plist keeps its strings as they are: the label is in it once the job is.
             byte[] all = readAll(cache);
             String jobs = new String(all, java.nio.charset.StandardCharsets.ISO_8859_1);
-            if (jobs.contains("dev.idroid.installd") &&
+            boolean prunedUpToDate = stamp.exists() && "p1-2-v6\n".equals(
+                    new String(readAll(stamp), java.nio.charset.StandardCharsets.ISO_8859_1));
+            if (prunedUpToDate && jobs.contains("dev.idroid.installd") &&
                     jobs.contains("dev.idroid.dns") == new File(root, "usr/libexec/idroid-dns").exists()) return;
             File fwprep = new File(c.getApplicationInfo().nativeLibraryDir, "libfwprep.so");
             if (!fwprep.exists()) {

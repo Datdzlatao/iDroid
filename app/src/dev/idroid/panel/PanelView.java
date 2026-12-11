@@ -48,7 +48,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     /** The panel's shape until the first frame says otherwise (iPhone14,7). */
     private volatile int requestedHz;
     private static final float DEFAULT_ASPECT = 1170f / 2532f;
-    private static final int MAX_FINGERS = 5;
+    private static final int MAX_FINGERS = 10;
     /** Android caps system back-gesture exclusion to 200 dp vertically per edge. */
     private static final float GESTURE_EXCLUSION_HEIGHT_DP = 200f;
     private static final float GESTURE_EXCLUSION_WIDTH_DP = 48f;

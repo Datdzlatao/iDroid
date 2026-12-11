@@ -138,6 +138,21 @@
     <string name="settings_turnip_ubwc">Turnip UBWC 压缩</string>
     <string name="settings_turnip_ubwc_on">已开启 (enable_tp_ubwc_flag_hint=1)</string>
     <string name="settings_turnip_ubwc_off">已关闭 (TU_DEBUG=noubwc，更稳妥)</string>
+    <string name="settings_renderbox">SwiftUI RenderBox</string>
+    <string name="settings_renderbox_title">SwiftUI RenderBox 模式</string>
+    <string name="settings_renderbox_auto">自动（Turnip 时用 GPU，否则用 CPU）</string>
+    <string name="settings_renderbox_on">GPU（界面与动画更流畅）</string>
+    <string name="settings_renderbox_off">CPU（Qualcomm 驱动更稳妥）</string>
+    <string name="settings_refresh">刷新率上限</string>
+    <string name="settings_refresh_title">选择目标刷新率</string>
+    <string name="settings_refresh_auto">自动（屏幕最高）</string>
+    <string name="settings_refresh_hz">%1$d Hz</string>
+    <string name="settings_reduce_transparency">降低透明度（提升界面流畅度）</string>
+    <string name="settings_reduce_transparency_on">已开启（减少高开销模糊卡顿）</string>
+    <string name="settings_reduce_transparency_off">已关闭（完整 iOS 毛玻璃效果）</string>
+    <string name="settings_reduce_motion">减弱动态效果</string>
+    <string name="settings_reduce_motion_on">已开启（简化过渡动画）</string>
+    <string name="settings_reduce_motion_off">已关闭（完整 iOS 动画）</string>
     <string name="settings_restart_ios">重启 iOS</string>
     <string name="settings_restart_ios_detail">停止 iOS 与 GPU 进程，下次打开时重新启动</string>
     <string name="settings_restarting">正在停止 iOS…</string>

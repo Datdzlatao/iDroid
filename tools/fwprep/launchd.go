@@ -15,7 +15,7 @@ import (
 // Bump whenever launchdDisabledLabels, launchdDisabledAppExtensions, or
 // launchdCoreKeepLabels changes so existing roots automatically re-prune from
 // launchd.plist.orig on the next `fwprep data`.
-const launchdPruneVersion = "p1-2-v5\n"
+const launchdPruneVersion = "p1-2-v6\n"
 
 // Daemons disabled in /private/var/db/com.apple.xpc.launchd/disabled.plist and removed
 // from /System/Library/xpc/launchd.plist. Covers hardware drivers absent on Android,
@@ -225,7 +225,6 @@ var launchdDisabledLabels = []string{
 	"com.apple.networkserviceproxy",
 	"com.apple.symptomsd",
 	"com.apple.pfd",
-	"com.apple.donotdisturbd",
 	"com.apple.liveactivitiesd",
 	"com.apple.mediaanalysisd",
 	"com.apple.photoanalysisd",
@@ -261,12 +260,15 @@ var launchdDisabledLabels = []string{
 //   com.apple.assistantd: Siri's daemon. Without it the Spotlight app is told again and again
 //   that dictation's availability changed, and asks again each time: a processor kept busy
 //   for as long as iOS runs.
+//   com.apple.donotdisturbd: Focus / Do Not Disturb service queried on demand by SpringBoard's
+//   Notification Center and banner presentation pipeline (RunAtLoad/KeepAlive stay stripped).
 var launchdReenabledLabels = []string{
 	"com.apple.videocodecd",
 	"com.apple.nanoregistryd",
 	"com.apple.nanoregistrylaunchd",
 	"com.apple.dasd",
 	"com.apple.assistantd",
+	"com.apple.donotdisturbd",
 }
 
 // Non-default system wallpaper and StandBy (Ambient) Poster extensions removed from
@@ -507,6 +509,12 @@ func jobCmd(args []string) error {
 	fl.Parse(args)
 	if *root == "" || fl.NArg() != 0 {
 		usage()
+	}
+	if err := pruneLaunchdCache(*root); err != nil {
+		return err
+	}
+	if err := disableDaemons(filepath.Join(*root, "private/var/db/com.apple.xpc.launchd")); err != nil {
+		return err
 	}
 	return ensureOwnJobs(*root)
 }
