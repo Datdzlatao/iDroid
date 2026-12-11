@@ -2259,13 +2259,62 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
                inband.size(), scalar_out, inband_out, (unsigned long long)ool_out, sbuf.c_str(),
                ibuf.c_str());
         }
-        // Selector 11/12/4 track ISP power state (queried via selector 5), and
-        // selector 61 reports whether H13 ISP firmware is ready (1 = loaded) so
-        // appleh13camerad skips the 12 MB ISPCPU upload and FDR calibration.
+        // Selector 11/12/4 track ISP power state (queried via selector 5),
+        // selector 36/39 report 2 available ISP channels (ISP_GetNumChannels),
+        // selector 61 reports ISP firmware ready (1 = loaded), and selector 10
+        // exchanges CISP_CMD structs in guest memory.
         if (selector == 11) g_cam_powered = true;
         else if (selector == 12 || selector == 4) g_cam_powered = false;
         else if (selector == 5 && scalar_out >= 1) oscal[0] = g_cam_powered ? 1 : 0;
+        else if (selector == 36 && scalar_out >= 1) oscal[0] = 2;
+        else if (selector == 39 && scalar_out >= 1) oscal[0] = 2;
         else if (selector == 61 && scalar_out >= 1) oscal[0] = 1;
+        else if (selector == 10 && scalars.size() >= 2) {
+          uint64_t cmd_ptr = scalars[0];
+          uint64_t cmd_len = scalars[1];
+          if (cmd_ptr && cmd_len >= 8 && cmd_len <= 65536 && vm::range_in_guest(cmd_ptr, cmd_len)) {
+            uint32_t words[16] = {};
+            size_t nwords = cmd_len / 4;
+            if (nwords > 16) nwords = 16;
+            memcpy(words, reinterpret_cast<const void*>(cmd_ptr), nwords * 4);
+            if (cam_log_ok()) {
+              std::string wbuf;
+              for (size_t k = 0; k < nwords; ++k) {
+                char tmp[16];
+                snprintf(tmp, sizeof tmp, "%s%08x", k ? " " : "", words[k]);
+                wbuf += tmp;
+              }
+              char pname[64];
+              cam_proc_name(pname, sizeof pname);
+              logf("camera: [%s:%d] sel=10 cmd in len=0x%llx ch=%llu w=[%s]", pname, proc::self_pid(),
+                   (unsigned long long)cmd_len, (unsigned long long)(scalars.size() > 2 ? scalars[2] : 0),
+                   wbuf.c_str());
+            }
+            // CISP_CMD_CONFIG_GET (28 bytes / 0x1c, opcode 0x0003):
+            // Return 24 MHz timestamp clock (0x016e3600) and 2 active channels.
+            if (cmd_len == 0x1c) {
+              uint32_t reply[7] = {};
+              memcpy(reply, reinterpret_cast<const void*>(cmd_ptr), sizeof reply);
+              if ((reply[0] & 0xffffu) == 0x0003u) {
+                reply[1] = 2u;          // maxChannels / version
+                reply[2] = 24000000u;   // 24 MHz timeStampFrequency
+                reply[3] = 1u;
+                reply[4] = 10u;
+                reply[5] = 0u;
+                reply[6] = 1u;
+                memcpy(reinterpret_cast<void*>(cmd_ptr), reply, sizeof reply);
+              } else if (reply[1] == 0x0003u) {
+                reply[0] = 0u;          // status = OK
+                reply[2] = 24000000u;   // 24 MHz timeStampFrequency
+                reply[3] = 2u;
+                reply[4] = 10u;
+                reply[5] = 0u;
+                reply[6] = 1u;
+                memcpy(reinterpret_cast<void*>(cmd_ptr), reply, sizeof reply);
+              }
+            }
+          }
+        }
         for (const auto& o : g_cam_ret) {
           if (o.selector == selector) {
             if (o.is_err) {
