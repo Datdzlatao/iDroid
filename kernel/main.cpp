@@ -40,7 +40,7 @@ void usage() {
   fprintf(stderr,
           "usage: ikernel --root DIR [--log trap,missing,load,vm,path] [-e KEY=VALUE]... "
           "[--panel-port N] [--refresh HZ] [--gpu SOCKET | --gpu-record FILE] [--gpu-not PROGRAM]... "
-          "[--camera] [--scratch DIR] [--battery-socket PATH] "
+          "[--camera] [--camera-ret SEL=V0[,V1...]] [--scratch DIR] [--battery-socket PATH] "
           "/guest/program [args...]\n");
   exit(2);
 }
@@ -131,6 +131,29 @@ int main(int argc, char** argv) {
     else if (!strcmp(argv[i], "--gpu") && i + 1 < argc) gpu_host = argv[++i];
     else if (!strcmp(argv[i], "--gpu-not") && i + 1 < argc) gpu::keep_from(argv[++i]);
     else if (!strcmp(argv[i], "--camera")) iokit::enable_camera();
+    else if (!strcmp(argv[i], "--camera-ret") && i + 1 < argc) {
+      const char* arg = argv[++i];
+      char* eq = nullptr;
+      uint32_t sel = static_cast<uint32_t>(strtoul(arg, &eq, 0));
+      if (eq && *eq == '=') {
+        const char* rhs = eq + 1;
+        if (strncmp(rhs, "err:", 4) == 0) {
+          int32_t code = static_cast<int32_t>(strtoll(rhs + 4, nullptr, 0));
+          iokit::set_camera_ret(sel, nullptr, 0, true, code);
+        } else {
+          uint64_t vals[16] = {};
+          uint32_t n = 0;
+          const char* p = rhs;
+          while (*p && n < 16) {
+            char* end = nullptr;
+            vals[n++] = strtoull(p, &end, 0);
+            if (!end || end == p) break;
+            p = *end == ',' ? end + 1 : end;
+          }
+          iokit::set_camera_ret(sel, vals, n, false, 0);
+        }
+      }
+    }
     else if (!strcmp(argv[i], "--scratch") && i + 1 < argc) scratch = argv[++i];
     else if (!strcmp(argv[i], "--only") && i + 1 < argc) snprintf(g_log_only, sizeof g_log_only, "%s", argv[++i]);
     else usage();

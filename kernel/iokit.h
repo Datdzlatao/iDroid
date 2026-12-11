@@ -25,4 +25,7 @@ void reset_after_fork();
 // Publishes a synthetic AppleH13CamIn service for camera bring-up and protocol probing.
 void enable_camera();
 
+// Overrides the reply of one AppleH13CamIn selector during --camera probing.
+void set_camera_ret(uint32_t selector, const uint64_t* vals, uint32_t n, bool is_err, int32_t err_code);
+
 }  // namespace idroid::iokit

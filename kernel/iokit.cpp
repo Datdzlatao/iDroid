@@ -418,6 +418,15 @@ bool g_loaded = false;
 bool g_camera_enabled = false;
 std::atomic<uint32_t> g_cam_log_count{0};
 
+struct CamRetOverride {
+  uint32_t selector = 0;
+  uint64_t vals[16] = {};
+  uint32_t count = 0;
+  bool is_err = false;
+  int32_t err_code = 0;
+};
+std::vector<CamRetOverride> g_cam_ret;
+
 bool cam_log_ok() {
   if (!g_camera_enabled) return false;
   if (log_on(Log::kMissing)) return true;
@@ -579,6 +588,13 @@ void add_camera() {
     v.b = b;
     return v;
   };
+  auto u32 = [](uint32_t x) {
+    Value v;
+    v.t = Value::kNumber;
+    v.bits = 32;
+    v.num = x;
+    return v;
+  };
   Node n;
   n.name = n.cls = "AppleH13CamIn";
   n.chain = {"AppleH13CamIn", "IOService", "IORegistryEntry", "OSObject"};
@@ -588,7 +604,14 @@ void add_camera() {
   n.props.dict = {{"IOClass", str("AppleH13CamIn")},
                   {"IOProviderClass", str(isp >= 0 ? "AppleARMIODevice" : "IOResources")},
                   {"IOUserClientClass", str("AppleH13CamInUserClient")},
-                  {"FirmwareLoaded", flag(true)}};
+                  {"FirmwareLoaded", flag(true)},
+                  {"BackCameraExpected", flag(true)},
+                  {"BackSuperWideCameraExpected", flag(false)},
+                  {"BackTeleCameraExpected", flag(false)},
+                  {"BackDepthCameraExpected", flag(false)},
+                  {"BackCameraModuleSerialNumString", str("IDROIDBACK000001")},
+                  {"FrontCameraModuleSerialNumString", str("IDROIDFRONT00001")},
+                  {"CmClValidationStatus", u32(0)}};
   n.parent = parent;
   g_nodes[parent].children.push_back(static_cast<int>(g_nodes.size()));
   g_nodes.push_back(std::move(n));
@@ -1532,6 +1555,19 @@ bool surface_props(const std::string& ser, iosurface::Props* p) {
 
 void enable_camera() { g_camera_enabled = true; }
 
+void set_camera_ret(uint32_t selector, const uint64_t* vals, uint32_t n, bool is_err, int32_t err_code) {
+  CamRetOverride o;
+  o.selector = selector;
+  o.is_err = is_err;
+  o.err_code = err_code;
+  o.count = n > 16 ? 16 : n;
+  for (uint32_t k = 0; k < o.count; ++k) o.vals[k] = vals[k];
+  for (auto& e : g_cam_ret) {
+    if (e.selector == selector) { e = o; return; }
+  }
+  g_cam_ret.push_back(o);
+}
+
 bool disk_node(const char* name, bool* raw, uint32_t* rdev) {
   *raw = name[0] == 'r';
   if (*raw) ++name;
@@ -2184,16 +2220,26 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
             sbuf += tmp;
           }
           std::string ibuf;
-          size_t ilen = inband.size() > 24 ? 24 : inband.size();
+          size_t ilen = inband.size() > 32 ? 32 : inband.size();
           for (size_t k = 0; k < ilen; ++k) {
             char tmp[4];
             snprintf(tmp, sizeof tmp, "%02x", static_cast<unsigned char>(inband[k]));
             ibuf += tmp;
           }
-          if (inband.size() > 24) ibuf += "...";
+          if (inband.size() > 32) ibuf += "...";
           logf("camera: call%s type=%u sel=%u in=(%zu/%zu) out=(%u/%u/%llu) scalars=[%s] inband=[%s]",
                async ? " async" : "", cn.type, selector, scalars.size(), inband.size(), scalar_out,
                inband_out, (unsigned long long)ool_out, sbuf.c_str(), ibuf.c_str());
+        }
+        for (const auto& o : g_cam_ret) {
+          if (o.selector == selector) {
+            if (o.is_err) {
+              out.ret = o.err_code;
+              return true;
+            }
+            for (uint32_t k = 0; k < o.count && k < scalar_out; ++k) oscal[k] = o.vals[k];
+            break;
+          }
         }
         if (ool_addr && ool_out && ool_out <= (16u << 20) && vm::range_in_guest(ool_addr, ool_out)) {
           memset(reinterpret_cast<void*>(ool_addr), 0, ool_out);
