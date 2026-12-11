@@ -417,6 +417,7 @@ int g_dt_root = -1;
 int g_battery = -1;  // the power source (kernel/battery.h)
 bool g_loaded = false;
 bool g_camera_enabled = false;
+bool g_cam_powered = false;
 std::atomic<uint32_t> g_cam_log_count{0};
 
 struct CamRetOverride {
@@ -599,13 +600,6 @@ void add_camera() {
     v.b = b;
     return v;
   };
-  auto u32 = [](uint32_t x) {
-    Value v;
-    v.t = Value::kNumber;
-    v.bits = 32;
-    v.num = x;
-    return v;
-  };
   Node n;
   n.name = n.cls = "AppleH13CamIn";
   n.chain = {"AppleH13CamIn", "IOService", "IORegistryEntry", "OSObject"};
@@ -622,7 +616,7 @@ void add_camera() {
                   {"BackDepthCameraExpected", flag(false)},
                   {"BackCameraModuleSerialNumString", str("IDROIDBACK000001")},
                   {"FrontCameraModuleSerialNumString", str("IDROIDFRONT00001")},
-                  {"CmClValidationStatus", u32(0)}};
+                  {"CmClValidationStatus", str("Unknown")}};
   n.parent = parent;
   g_nodes[parent].children.push_back(static_cast<int>(g_nodes.size()));
   g_nodes.push_back(std::move(n));
@@ -2265,10 +2259,13 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
                inband.size(), scalar_out, inband_out, (unsigned long long)ool_out, sbuf.c_str(),
                ibuf.c_str());
         }
-        // Selector 61 reports whether H13 ISP firmware is ready (1 = loaded):
-        // returning 1 lets appleh13camerad skip the 12 MB ISPCPU upload and FDR calibration
-        // and register its async notification channels (selector 43) directly.
-        if (selector == 61 && scalar_out >= 1) oscal[0] = 1;
+        // Selector 11/12/4 track ISP power state (queried via selector 5), and
+        // selector 61 reports whether H13 ISP firmware is ready (1 = loaded) so
+        // appleh13camerad skips the 12 MB ISPCPU upload and FDR calibration.
+        if (selector == 11) g_cam_powered = true;
+        else if (selector == 12 || selector == 4) g_cam_powered = false;
+        else if (selector == 5 && scalar_out >= 1) oscal[0] = g_cam_powered ? 1 : 0;
+        else if (selector == 61 && scalar_out >= 1) oscal[0] = 1;
         for (const auto& o : g_cam_ret) {
           if (o.selector == selector) {
             if (o.is_err) {
