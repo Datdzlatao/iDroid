@@ -1,0 +1,195 @@
+gpu-host: the display: the app shows it
+reims-vgpu: rt-diag allocation sites, longest call first: texture 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, texture-block 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, ring-block 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, staging-region 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, staging-buffer 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, zero-source 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, shared-take 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes, private-take 0 calls 0 bytes longest 0.000 ms of 0 bytes, takes ahead 0 of 0 bytes
+reims-vgpu: rt-diag consumer allocations: 0 calls, 0.000 ms in all, longest 0.000 ms; block-maker waits 0, longest 0.000 ms
+reims-vgpu: rt-diag timed take parts: takes 1 calls 0 over 5 ms longest 0.050 ms of 16777216 bytes total 0.050 ms 0 over 1 ms 0 over 20 ms, take-lock-waits 1 calls 0 over 5 ms longest 0.000 ms of 0 bytes total 0.000 ms 0 over 1 ms 0 over 20 ms, take-makes 0 calls 0 over 5 ms longest 0.000 ms of 0 bytes total 0.000 ms 0 over 1 ms 0 over 20 ms, take-maps 0 calls 0 over 5 ms longest 0.000 ms of 0 bytes total 0.000 ms 0 over 1 ms 0 over 20 ms, maker-makes 3 calls 0 over 5 ms longest 1.393 ms of 16777216 bytes made total 2.991 ms 1 over 1 ms 0 over 20 ms, zero-writes 0 calls 0 over 5 ms longest 0.000 ms of 0 bytes total 0.000 ms 0 over 1 ms 0 over 20 ms, long-take-zero-writes 0 calls 0 over 5 ms longest 0.000 ms of 0 bytes total 0.000 ms 0 over 1 ms 0 over 20 ms
+reims-vgpu: rt-diag pipelines: 0 created; finished 0 (0.0 ms); first-use waits 0 (0.0 ms, longest 0.0 ms), of a compute variant 0 (0.0 ms, longest 0.0 ms), of lines 0 (0.0 ms, longest 0.0 ms), of an unfinished main pipeline 0 (0.0 ms, longest 0.0 ms); made ahead 0 (0.0 ms)
+reims-vgpu: rt-diag memory: 0 textures cleared (0 MiB); Private 32 MiB allocated, 16 MiB idle; 6 blocks
+reims-vgpu: rt-diag own-index-reuse: textures 0, samplers 0 taken again after they were given back, once the command buffers committed before were complete; given back: textures 16, samplers 0
+reims-vgpu: rt-diag exported-block makes: 0 calls, 0 over 5 ms, longest 0.000 ms of 0 bytes (an allocation of its own)
+reims-vgpu: rt-diag completed handlers on rt's completion thread: 0 run, p50 0.000 ms, p99 0.000 ms, max 0.000 ms, over 1 ms 0, over 16 ms 0; the longest's releases: none
+reims-vgpu: rt-diag plane-passes: 0 in all; one plane alone 0; both planes of one picture 0; with a depth or stencil attachment 0; with a colour attachment not a plane 0; a plane as a resolve target 0; planes of more than one picture 0
+reims-vgpu: degradation counts: rt-pipeline-cache-bytes-most 32, rt-texture-block-held-bytes-most 16777216
+gpu-host: wire 3, region 1024 MiB, features 0x35a8b7bb9fffba87 ext 0x2d, taken 0x4000000, device info version 3
+gpu-host: surfaces: in place, cached (surface RAM 1024 MiB, linear textures' rows aligned to 64 bytes)
+gpu-host: listening on @dev.idroid.panel.gpu
+gpu-host: client 1 opened (10352 backboardd)
+gpu-host: client 1: context 1 at unit 0 (1 units)
+gpu-host: surface 1: block 0x8450000 in place, 12032 KiB at 0x4000
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-denormals): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-fast-math-rewrites): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-color-conversion): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-interpolation): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-half-output-fast-math-blend): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-half-conversion): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-nan-encoding): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-half-denormals): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: rt-diag imageblock first: formats [80, 115, 55, 0, 0, 0, 0, 0] samples 1: 16 bytes
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-pixel-sampler-scaling): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-nan-encoding): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-half-texel-conversion): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-srgb-texel-decode): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-sampling): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-division): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-min-max): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-dot): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-unordered-fetch-within-draw): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: context 1: event 0x10000000049 is port 1's (status 0)
+gpu-host: surface 2: block 0x86f0000 in place, 12032 KiB at 0xbc8000
+gpu-host: the display holds context 2
+gpu-host: the display: event 0x20000000002 of port 1, at 0
+reims-vgpu: window shown: display 0
+gpu-host: context 1: event 0x10000000066 is port 2's (status 0)
+gpu-host: the display: event 0x20000000003 of port 2, at 0
+gpu-host: calls: 10352 backboardd: 127 in 1.11 s, 701.2 ms here; 4/0:3x0.3ms 4/0x3:1x0.0ms 4/0x5:17x1.2ms 4/0x9:2x0.0ms 4/0x100:1x0.0ms 4/0x101:13x0.7ms 4/0x102:4x7.0ms 4/0x103:4x31.7ms 4/0x104:1x0.0ms 4/0x105:55x78.6ms 4/0x106:1x0.1ms 4/0x107:18x566.5ms 4/0x109:2x4.0ms 4/0x10b:1x0.0ms 4/0x10c:2x0.0ms 6/0:2x10.9ms; submits by type 515:3 521:2 522:1 523:1 525:3 528:2 529:32 530:2 531:7 540:2
+gpu-host: client 2 opened (10345 SpringBoard)
+gpu-host: client 2: context 3 at unit 1 (1 units)
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-transcendentals): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-arithmetic): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-transcendentals): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-mix): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: rt-diag imageblock first: formats [80, 0, 0, 0, 0, 0, 0, 0] samples 4: 4 bytes
+reims-vgpu: rt-diag imageblock first: formats [10, 0, 0, 0, 0, 0, 0, 0] samples 1: 1 bytes
+reims-vgpu: renderCommandEncoderWithDescriptor:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-rounded-resolve): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newComputePipelineStateWithDescriptor:options:reflection:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-texel-conversion): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newComputePipelineStateWithDescriptor:options:reflection:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-device-pack-conversion): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: calls: 10352 backboardd: 6 in 1.27 s, 532.5 ms here; 4/0:1x0.1ms 4/0x9:1x0.0ms 4/0x107:3x532.4ms 4/0x10c:1x0.0ms
+gpu-host: the GPU: 10352 backboardd: 10 command buffers in 2.20 s, 15.0 ms of the GPU's time (longest 3.8); posted 8 (4 KiB): 3 render passes, 9 draws, 5 blit and 0 compute encoders, 0 dispatches
+gpu-host: the display: 4 frames to the app in 1.82 s (4 presents asked, 2 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10345 SpringBoard: 69 in 1.06 s, 327.7 ms here; 4/0:1x0.0ms 4/0x3:1x0.0ms 4/0x5:8x0.3ms 4/0x100:1x0.0ms 4/0x101:8x0.3ms 4/0x102:2x5.0ms 4/0x103:2x0.7ms 4/0x105:38x120.8ms 4/0x106:1x0.0ms 4/0x107:6x200.6ms 4/0x10b:1x0.0ms; submits by type 514:1 515:2 525:6 526:8 529:16 530:2 531:3
+gpu-host: client 3 opened (11540 MercuryPosterEx)
+gpu-host: client 3: context 4 at unit 2 (1 units)
+gpu-host: calls: 10352 backboardd: 10 in 3.05 s, 1276.3 ms here; 4/0x5:3x0.2ms 4/0x9:1x0.0ms 4/0x102:2x1.0ms 4/0x107:3x1275.1ms 4/0x10c:1x0.0ms
+reims-vgpu: newDepthStencilStateWithDescriptor:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-depth-denormals): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: rt-diag imageblock first: formats [81, 0, 0, 0, 0, 0, 0, 0] samples 2: 4 bytes
+gpu-host: surface 28: block 0x8448000 in place, 12032 KiB at 0x17c4000
+gpu-host: surface 29: block 0x84d8000 in place, 12032 KiB at 0x2388000
+gpu-host: the display: 1 frames to the app in 3.49 s (1 presents asked, 1 released, 0 dropped, 0 taken back, 2 held)
+reims-vgpu: rt-diag imageblock first: formats [115, 115, 0, 0, 0, 0, 0, 0] samples 1: 16 bytes
+reims-vgpu: newComputePipelineStateWithDescriptor:options:reflection:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-simdgroup-access-order): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-native-fma): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: calls: 10345 SpringBoard: 7 in 2.00 s, 2.4 ms here; 4/0x5:4x0.2ms 4/0x102:2x2.2ms 4/0x104:1x0.0ms
+gpu-host: calls: 11540 MercuryPosterEx: 131 in 1.16 s, 933.4 ms here; 4/0:7x2.2ms 4/0x3:1x0.0ms 4/0x5:27x2.4ms 4/0x9:4x0.0ms 4/0x100:1x0.0ms 4/0x101:8x0.4ms 4/0x102:3x1.5ms 4/0x103:3x2.5ms 4/0x104:1x0.0ms 4/0x105:34x12.3ms 4/0x106:1x0.0ms 4/0x107:34x909.3ms 4/0x109:2x2.9ms 4/0x10b:1x0.0ms 4/0x10c:4x0.0ms; submits by type 515:1 521:2 523:1 525:1 529:24 530:1 531:2 540:2
+gpu-host: surface 66: block 0x84e0000 in place, 12032 KiB at 0x2f4c000
+gpu-host: surface 67: block 0x84e8000 in place, 12032 KiB at 0x3b10000
+gpu-host: the GPU: 11540 MercuryPosterEx: 19 command buffers in 1.13 s, 160.6 ms of the GPU's time (longest 36.9); posted 17 (18 KiB): 5 render passes, 30 draws, 12 blit and 0 compute encoders, 0 dispatches
+gpu-host: calls: 10352 backboardd: 537 in 2.04 s, 4290.5 ms here; 4/0:49x2.2ms 4/0x5:83x3.8ms 4/0x8:1x0.9ms 4/0x9:58x0.1ms 4/0x101:4x0.2ms 4/0x105:67x53.5ms 4/0x106:1x0.0ms 4/0x107:212x4229.1ms 4/0x109:4x0.7ms 4/0x10c:58x0.0ms; submits by type 513:1 514:2 515:4 521:4 522:1 525:16 526:2 536:3 539:30 540:4
+gpu-host: the GPU: 10352 backboardd: 87 command buffers in 2.04 s, 285.5 ms of the GPU's time (longest 18.3); posted 87 (226 KiB): 70 render passes, 1302 draws, 29 blit and 6 compute encoders, 6 dispatches
+gpu-host: the display: 55 frames to the app in 2.08 s (55 presents asked, 55 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 589 in 1.00 s, 2219.5 ms here; 4/0:49x3.0ms 4/0x5:143x6.3ms 4/0x9:53x0.1ms 4/0x101:6x0.3ms 4/0x105:91x115.9ms 4/0x106:1x0.0ms 4/0x107:193x2093.8ms 4/0x10c:53x0.0ms; submits by type 515:3 525:21 536:26 539:41
+gpu-host: the GPU: 10352 backboardd: 83 command buffers in 1.02 s, 569.9 ms of the GPU's time (longest 54.3); posted 83 (709 KiB): 136 render passes, 4553 draws, 27 blit and 25 compute encoders, 25 dispatches
+gpu-host: the display: 57 frames to the app in 1.09 s (57 presents asked, 57 released, 0 dropped, 0 taken back, 2 held)
+reims-vgpu: rt-diag imageblock first: formats [80, 115, 0, 0, 0, 0, 0, 0] samples 1: 12 bytes
+reims-vgpu: newTextureWithDescriptor:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-compressed-texel-decode): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: calls: 10352 backboardd: 595 in 1.00 s, 1063.7 ms here; 4/0:20x0.9ms 4/0x5:193x7.8ms 4/0x9:56x0.1ms 4/0x101:2x0.1ms 4/0x105:107x112.6ms 4/0x106:2x0.1ms 4/0x107:158x942.1ms 4/0x10c:57x0.0ms; submits by type 515:2 525:28 526:2 536:72 539:3
+gpu-host: the GPU: 10352 backboardd: 63 command buffers in 1.00 s, 385.9 ms of the GPU's time (longest 36.3); posted 63 (725 KiB): 644 render passes, 2460 draws, 2 blit and 20 compute encoders, 31 dispatches
+gpu-host: the display: 63 frames to the app in 1.00 s (63 presents asked, 63 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 369 in 2.31 s, 724.9 ms here; 4/0:5x0.2ms 4/0x5:117x7.8ms 4/0x9:35x0.0ms 4/0x105:24x31.9ms 4/0x107:154x684.9ms 4/0x10c:34x0.0ms; submits by type 525:9 536:3 539:12
+gpu-host: surface 69: block 0x84e8000 in place, 12032 KiB at 0x3b10000
+gpu-host: surface 70: block 0x8550000 in place, 12032 KiB at 0x46d4000
+gpu-host: the GPU: 10352 backboardd: 57 command buffers in 2.98 s, 207.1 ms of the GPU's time (longest 61.1); posted 59 (560 KiB): 346 render passes, 2768 draws, 28 blit and 15 compute encoders, 66 dispatches
+gpu-host: the display: 24 frames to the app in 2.89 s (24 presents asked, 24 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 364 in 1.00 s, 2656.3 ms here; 4/0:15x0.7ms 4/0x5:133x6.5ms 4/0x9:23x0.0ms 4/0x101:2x0.0ms 4/0x102:1x2.6ms 4/0x103:1x1.0ms 4/0x105:92x109.2ms 4/0x106:1x0.0ms 4/0x107:69x2533.4ms 4/0x109:2x2.8ms 4/0x10c:25x0.0ms; submits by type 513:6 521:7 522:1 525:28 529:8 536:34 539:6 540:2
+gpu-host: surface 71: block 0x8558000 in place, 12032 KiB at 0x5298000
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the GPU: 10352 backboardd: 123 command buffers in 1.12 s, 896.7 ms of the GPU's time (longest 42.6); posted 122 (1505 KiB): 588 render passes, 8985 draws, 80 blit and 81 compute encoders, 101 dispatches
+gpu-host: the display: 92 frames to the app in 1.14 s (92 presents asked, 92 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 702 in 1.00 s, 937.1 ms here; 4/0:48x2.1ms 4/0x5:218x11.2ms 4/0x8:3x6.9ms 4/0x9:83x0.1ms 4/0x101:1x0.0ms 4/0x105:50x34.7ms 4/0x107:215x881.0ms 4/0x109:1x1.0ms 4/0x10c:83x0.0ms; submits by type 513:2 515:1 521:1 525:7 526:2 536:34 539:2 540:1
+gpu-host: the GPU: 10352 backboardd: 65 command buffers in 1.00 s, 485.0 ms of the GPU's time (longest 32.1); posted 65 (1126 KiB): 938 render passes, 4179 draws, 4 blit and 49 compute encoders, 73 dispatches
+gpu-host: the display: 60 frames to the app in 1.00 s (60 presents asked, 60 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 670 in 1.01 s, 875.0 ms here; 4/0:24x4.8ms 4/0x5:242x14.7ms 4/0x9:67x0.1ms 4/0x105:99x74.1ms 4/0x107:173x781.2ms 4/0x10c:65x0.1ms; submits by type 525:4 536:93 539:2
+gpu-host: client 4 opened (11770 MobileSafari)
+gpu-host: client 4: context 5 at unit 3 (1 units)
+gpu-host: client 5 opened (11867 com.apple.WebKi)
+gpu-host: client 5: context 6 at unit 4 (1 units)
+gpu-host: surface 72: block 0x84e8000 in place, 9216 KiB at 0x3b10000
+reims-vgpu: rt-diag imageblock first: formats [554, 115, 55, 0, 0, 0, 0, 0] samples 1: 16 bytes
+gpu-host: surface 73: block 0x85e8000 in place, 9216 KiB at 0x4414000
+gpu-host: the GPU: 10352 backboardd: 64 command buffers in 1.00 s, 443.8 ms of the GPU's time (longest 16.3); posted 63 (818 KiB): 702 render passes, 2318 draws, 1 blit and 59 compute encoders, 300 dispatches
+gpu-host: the display: 63 frames to the app in 1.00 s (63 presents asked, 63 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 516 in 1.01 s, 978.6 ms here; 4/0:4x0.2ms 4/0x5:185x21.7ms 4/0x9:53x0.1ms 4/0x105:70x128.1ms 4/0x107:148x828.4ms 4/0x109:2x0.1ms 4/0x10c:54x0.1ms; submits by type 521:2 522:1 525:13 536:47 539:5 540:2
+gpu-host: surface 74: block 0x85f0000 in place, 9712 KiB at 0x5e5c000
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-extended-range-blend): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-extended-range-blend-window): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: calls: 11867 com.apple.WebKi: 53 in 1.00 s, 160.9 ms here; 4/0x3:1x0.0ms 4/0x5:8x0.5ms 4/0x9:1x0.0ms 4/0x100:1x0.0ms 4/0x101:4x0.4ms 4/0x103:1x1.4ms 4/0x105:29x47.4ms 4/0x106:1x1.0ms 4/0x107:2x91.7ms 4/0x109:3x18.4ms 4/0x10b:1x0.0ms 4/0x10c:1x0.0ms; submits by type 513:2 515:2 521:3 523:1 525:9 529:8 531:1 540:3
+gpu-host: surface 75: block 0x85f8000 in place, 9712 KiB at 0x67dc000
+gpu-host: the GPU: 11867 com.apple.WebKi: 4 command buffers in 1.03 s, 4.7 ms of the GPU's time (longest 2.1); posted 2 (6 KiB): 2 render passes, 58 draws, 0 blit and 0 compute encoders, 0 dispatches
+gpu-host: surface 76: block 0x8618000 in place, 9712 KiB at 0x715c000
+gpu-host: surface 77: block 0x8620000 in place, 976 KiB at 0x4d18000
+gpu-host: surface 78: block 0x8628000 in place, 976 KiB at 0x4e10000
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the GPU: 10352 backboardd: 39 command buffers in 1.15 s, 194.0 ms of the GPU's time (longest 35.4); posted 38 (253 KiB): 136 render passes, 1153 draws, 27 blit and 21 compute encoders, 100 dispatches
+gpu-host: the display: 12 frames to the app in 1.15 s (12 presents asked, 12 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: calls: 10352 backboardd: 389 in 1.01 s, 1054.0 ms here; 4/0:5x0.2ms 4/0x5:166x9.2ms 4/0x8:2x60.5ms 4/0x9:10x0.0ms 4/0x101:2x0.1ms 4/0x102:1x1.3ms 4/0x105:124x105.7ms 4/0x107:70x876.8ms 4/0x10c:9x0.0ms; submits by type 513:2 515:2 525:11 536:22 539:87
+gpu-host: surface 79: block 0x84e8000 in place, 7104 KiB at 0x7adc000
+gpu-host: surface 80: block 0x85e8000 in place, 3568 KiB at 0x4f08000
+gpu-host: surface 81: block 0x8630000 in place, 7104 KiB at 0x81d0000
+gpu-host: surface 82: block 0x8638000 in place, 3568 KiB at 0x88c4000
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: surface 83: block 0x8618000 in place, 7104 KiB at 0x8c44000
+gpu-host: calls: 11867 com.apple.WebKi: 180 in 1.03 s, 1895.1 ms here; 4/0:1x0.0ms 4/0x5:46x2.7ms 4/0x8:3x31.1ms 4/0x9:14x0.0ms 4/0x101:3x0.1ms 4/0x103:1x8.3ms 4/0x105:46x24.4ms 4/0x107:43x1821.5ms 4/0x109:9x7.0ms 4/0x10c:14x0.0ms; submits by type 513:9 515:1 521:12 522:2 525:6 529:8 540:8
+gpu-host: surface 84: block 0x8620000 in place, 3568 KiB at 0x9338000
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the GPU: 11867 com.apple.WebKi: 22 command buffers in 1.12 s, 24.5 ms of the GPU's time (longest 2.9); posted 22 (57 KiB): 20 render passes, 374 draws, 9 blit and 0 compute encoders, 0 dispatches
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the display: no picture of surface 1's present after 50 ms (1 so far)
+gpu-host: surface 74: block 0x85f0000 in place, 9712 KiB at 0x5e5c000
+gpu-host: surface 75: block 0x85f8000 in place, 9712 KiB at 0x67dc000
+gpu-host: surface 77: block 0x8628000 in place, 976 KiB at 0x4d18000
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: surface 76: block 0x84e8000 in place, 9712 KiB at 0x715c000
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: surface 78: block 0x85e8000 in place, 976 KiB at 0x4e10000
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display: 21 frames to the app in 1.00 s (22 presents asked, 20 released, 0 dropped, 0 taken back, 3 held)
+gpu-host: calls: 10352 backboardd: 369 in 1.00 s, 1041.8 ms here; 4/0:6x0.2ms 4/0x5:143x8.1ms 4/0x8:2x0.0ms 4/0x9:23x0.6ms 4/0x105:98x75.9ms 4/0x106:1x0.0ms 4/0x107:67x956.7ms 4/0x109:5x0.2ms 4/0x10c:24x0.0ms; submits by type 513:2 521:5 525:8 536:78 540:5
+gpu-host: the GPU: 10352 backboardd: 27 command buffers in 1.00 s, 438.4 ms of the GPU's time (longest 59.0); posted 27 (683 KiB): 522 render passes, 2265 draws, 2 blit and 76 compute encoders, 374 dispatches
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: calls: 11867 com.apple.WebKi: 133 in 1.02 s, 1106.8 ms here; 4/0:2x0.2ms 4/0x5:45x2.5ms 4/0x8:8x80.8ms 4/0x9:8x0.0ms 4/0x105:24x1.3ms 4/0x107:32x1015.9ms 4/0x109:6x6.0ms 4/0x10c:8x0.0ms; submits by type 513:8 521:9 540:7
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: surface 85: block 0x8620000 in place, 12032 KiB at 0x96b8000
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: surface 86: block 0x8630000 in place, 12032 KiB at 0xa27c000
+gpu-host: the GPU: 11867 com.apple.WebKi: 18 command buffers in 1.06 s, 8.2 ms of the GPU's time (longest 1.7); posted 18 (31 KiB): 12 render passes, 188 draws, 9 blit and 0 compute encoders, 0 dispatches
+gpu-host: surface 87: block 0x8618000 in place, 3568 KiB at 0xae40000
+gpu-host: surface 88: block 0x8638000 in place, 7104 KiB at 0xb1c0000
+gpu-host: surface 89: block 0x8640000 in place, 7104 KiB at 0xb8b4000
+gpu-host: surface 90: block 0x8648000 in place, 7104 KiB at 0xbfa8000
+gpu-host: calls: 10352 backboardd: 865 in 1.00 s, 1009.0 ms here; 4/0:38x2.7ms 4/0x5:293x21.0ms 4/0x9:81x0.2ms 4/0x101:1x0.0ms 4/0x105:135x242.4ms 4/0x106:1x0.0ms 4/0x107:227x735.9ms 4/0x109:7x6.8ms 4/0x10c:82x0.1ms; submits by type 513:13 515:1 521:25 525:26 536:57 539:7 540:7
+gpu-host: the display: 65 frames to the app in 1.02 s (65 presents asked, 66 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: the GPU: 10352 backboardd: 113 command buffers in 1.00 s, 525.3 ms of the GPU's time (longest 51.4); posted 116 (1156 KiB): 934 render passes, 4128 draws, 11 blit and 62 compute encoders, 149 dispatches
+gpu-host: calls: 11867 com.apple.WebKi: 141 in 1.02 s, 1114.1 ms here; 4/0x5:43x3.2ms 4/0x8:5x35.8ms 4/0x9:11x0.0ms 4/0x105:25x1.1ms 4/0x107:42x1067.1ms 4/0x109:4x6.8ms 4/0x10c:11x0.0ms; submits by type 513:11 521:10 540:4
+gpu-host: client 1: op 4 selector 0x109 -> 0xe00002c7
+reims-vgpu: rt-diag imageblock first: formats [550, 115, 0, 0, 0, 0, 0, 0] samples 1: 12 bytes
+reims-vgpu: newRenderPipelineStateWithDescriptor:error:: metal2vulkan-runtime made it with a precision note (metal2vulkan-degrade-extended-range-fetch): its answers there can differ from Metal's on this device; the first of its kind, each make that carries it counted
+gpu-host: the GPU: 11867 com.apple.WebKi: 23 command buffers in 1.02 s, 6.9 ms of the GPU's time (longest 1.0); posted 23 (20 KiB): 13 render passes, 78 draws, 11 blit and 0 compute encoders, 0 dispatches
+gpu-host: surface 92: block 0x8650000 in place, 12032 KiB at 0xc758000
+gpu-host: surface 93: block 0x8658000 in place, 12032 KiB at 0xd31c000
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display lets go of surface 1: a surface block's release waits
+gpu-host: calls: 11770 MobileSafari: 4 in 4.78 s, 4771.3 ms here; 4/0x3:1x0.0ms 4/0x100:1x0.0ms 4/0x107:1x4771.3ms 4/0x10b:1x0.0ms
+gpu-host: client 4: op 4 selector 0x107 -> 0xe00002eb
+gpu-host: context 5 closed (0 queues, 0 blocks)
+gpu-host: client 4 gone (11770 MobileSafari)
+gpu-host: calls: 10352 backboardd: 940 in 1.04 s, 898.9 ms here; 4/0:102x6.7ms 4/0x5:246x16.7ms 4/0x8:11x60.0ms 4/0x9:101x0.2ms 4/0x101:1x0.0ms 4/0x105:159x98.2ms 4/0x107:217x714.0ms 4/0x109:4x2.9ms 4/0x10c:99x0.1ms; submits by type 513:58 517:1 521:46 525:19 536:29 539:2 540:3
+gpu-host: the GPU: 10352 backboardd: 150 command buffers in 1.03 s, 610.0 ms of the GPU's time (longest 16.4); posted 147 (1141 KiB): 751 render passes, 5079 draws, 0 blit and 54 compute encoders, 135 dispatches
+gpu-host: the display: 56 frames to the app in 1.04 s (56 presents asked, 56 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: the display lets go of surface 2: a block's release waits
+gpu-host: calls: 11867 com.apple.WebKi: 55 in 1.31 s, 295.6 ms here; 4/0x5:21x1.7ms 4/0x8:5x9.9ms 4/0x9:4x0.0ms 4/0x102:1x0.9ms 4/0x105:6x0.2ms 4/0x107:14x283.0ms 4/0x10c:4x0.0ms; submits by type 513:5 521:1
+gpu-host: the display lets go of surface 2: a surface block's release waits
+gpu-host: the display lets go of surface 2: a block's release waits
+gpu-host: calls: 10352 backboardd: 765 in 1.00 s, 971.1 ms here; 4/0:73x5.5ms 4/0x5:175x10.8ms 4/0x9:96x0.2ms 4/0x102:2x31.5ms 4/0x105:68x41.4ms 4/0x107:254x881.6ms 4/0x10c:97x0.1ms; submits by type 513:1 525:3 536:63 539:1
+gpu-host: the GPU: 10352 backboardd: 98 command buffers in 1.00 s, 635.5 ms of the GPU's time (longest 16.4); posted 98 (1158 KiB): 450 render passes, 7080 draws, 0 blit and 52 compute encoders, 52 dispatches
+gpu-host: the display: 98 frames to the app in 1.00 s (98 presents asked, 96 released, 0 dropped, 0 taken back, 4 held)
+gpu-host: calls: 10352 backboardd: 973 in 1.00 s, 1027.3 ms here; 4/0:52x3.0ms 4/0x5:356x14.4ms 4/0x9:67x0.1ms 4/0x105:231x115.9ms 4/0x107:199x893.8ms 4/0x10c:68x0.1ms; submits by type 536:213 539:18
+gpu-host: the display: 66 frames to the app in 1.00 s (66 presents asked, 68 released, 0 dropped, 0 taken back, 2 held)
+gpu-host: the GPU: 10352 backboardd: 74 command buffers in 1.00 s, 749.9 ms of the GPU's time (longest 17.7); posted 75 (1330 KiB): 574 render passes, 7542 draws, 7 blit and 147 compute encoders, 147 dispatches
+gpu-host: calls: 10352 backboardd: 789 in 1.00 s, 918.2 ms here; 4/0:61x3.1ms 4/0x5:258x11.8ms 4/0x9:86x0.2ms 4/0x105:85x45.7ms 4/0x107:214x857.4ms 4/0x10c:85x0.1ms; submits by type 536:84 539:1
+gpu-host: the display: 86 frames to the app in 1.00 s (86 presents asked, 85 released, 0 dropped, 0 taken back, 3 held)
+gpu-host: the GPU: 10352 backboardd: 87 command buffers in 1.01 s, 844.2 ms of the GPU's time (longest 19.0); posted 88 (1690 KiB): 837 render passes, 9363 draws, 0 blit and 96 compute encoders, 96 dispatches
+gpu-host: the display: the app has no surface

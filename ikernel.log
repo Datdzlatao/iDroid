@@ -1,0 +1,13 @@
+[pid 6 fd 2] Obliterator: In INIT check
+[pid 6 fd 2] Obliterator: No obliteration needed, continue booting, returning 0
+[pid 7 fd 2] create_and_register_exclave_path_if_needed:890: Skipping the registration of the exclaves writable storage
+[pid 8 fd 2] MSUEarlyBootTask: Set up ACL on log folder
+[pid 10 fd 2] About to call the FIPS_POST function in the corecrypto.dylib
+[pid 18 fd 2] tzinit: 
+[pid 18 fd 2] Unable to locate data; resetting to system partition
+[pid 18 fd 2] : 
+[pid 22 fd 2] kern.prng.user_reseed_count: 0
+ikernel: panel link on 127.0.0.1:27042
+ikernel: audio link on 127.0.0.1:27043
+ikernel: speaker: 48000 Hz, 2 channels, 16 bits
+ikernel: pid 105 (/Applications/Preferences.app/Preferences, host 11665) ended without notice: host signal 9

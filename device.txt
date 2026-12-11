@@ -1,0 +1,23 @@
+Collected Fri Dec 11 08:35:07 GMT+07:00 2026
+
+- iDroid: 0.3
+- Device: Xiaomi 23127PN0CC (houji)
+- SoC: QTI SM8650
+- Android: 17 (API 37)
+- ROM: CP2A.260605.016
+- Kernel: 6.1.157-android14-11-g14047afecd8b-ab16012876
+- Memory: 11.7 GB
+- CPU: ok
+- Setup: done, firmware installed
+
+files/:
+  .ikernel-shm/
+  disks/
+  firmware/
+  fwprep-job.log  0 bytes
+  fwprep.log  0 bytes
+  gpu/
+  gpu-host.log  30061 bytes
+  gpu-probe.log  5875 bytes
+  ikernel.log  758 bytes
+  root/
