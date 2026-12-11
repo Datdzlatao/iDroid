@@ -153,6 +153,10 @@
     <string name="settings_reduce_motion">减弱动态效果</string>
     <string name="settings_reduce_motion_on">已开启（简化过渡动画）</string>
     <string name="settings_reduce_motion_off">已关闭（完整 iOS 动画）</string>
+    <string name="settings_camera">相机（实验性）</string>
+    <string name="settings_camera_on">已开启（AppleH13CamIn 探测 + 已授予相机权限）</string>
+    <string name="settings_camera_off">已关闭（默认）</string>
+    <string name="settings_camera_no_perm">已开启（尚未授予 Android 相机权限）</string>
     <string name="settings_restart_ios">重启 iOS</string>
     <string name="settings_restart_ios_detail">停止 iOS 与 GPU 进程，下次打开时重新启动</string>
     <string name="settings_restarting">正在停止 iOS…</string>

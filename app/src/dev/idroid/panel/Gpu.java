@@ -52,7 +52,8 @@ final class Gpu {
     private static final String DRIVER = "gpu-driver";
     private static final String PREFS = "gpu", KEY_MODE = "driver_mode", KEY_UBWC = "turnip_ubwc",
             KEY_RENDERBOX = "gpu_renderbox", KEY_REFRESH = "refresh_hz",
-            KEY_REDUCE_TRANSPARENCY = "reduce_transparency", KEY_REDUCE_MOTION = "reduce_motion";
+            KEY_REDUCE_TRANSPARENCY = "reduce_transparency", KEY_REDUCE_MOTION = "reduce_motion",
+            KEY_CAMERA = "camera_enabled";
     static final String MODE_AUTO = "auto", MODE_TURNIP = "turnip", MODE_SYSTEM = "system", MODE_CPU = "cpu";
     static final String RB_AUTO = "auto", RB_ON = "on", RB_OFF = "off";
 
@@ -135,6 +136,14 @@ final class Gpu {
 
     static void setReduceMotion(Context c, boolean on) {
         prefs(c).edit().putBoolean(KEY_REDUCE_MOTION, on).apply();
+    }
+
+    static boolean cameraEnabled(Context c) {
+        return prefs(c).getBoolean(KEY_CAMERA, false);
+    }
+
+    static void setCameraEnabled(Context c, boolean on) {
+        prefs(c).edit().putBoolean(KEY_CAMERA, on).apply();
     }
 
     static String activeDriver(Context c) {

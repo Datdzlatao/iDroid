@@ -155,6 +155,10 @@
     <string name="settings_reduce_motion">Reduce Motion</string>
     <string name="settings_reduce_motion_on">Enabled (simpler transitions)</string>
     <string name="settings_reduce_motion_off">Off (full iOS animations)</string>
+    <string name="settings_camera">Camera (experimental)</string>
+    <string name="settings_camera_on">Enabled (AppleH13CamIn probe + permission granted)</string>
+    <string name="settings_camera_off">Off (default)</string>
+    <string name="settings_camera_no_perm">Enabled (Android camera permission not granted)</string>
     <string name="settings_restart_ios">Restart iOS</string>
     <string name="settings_restart_ios_detail">Stop iOS and GPU processes so the next open starts fresh</string>
     <string name="settings_restarting">Stopping iOS…</string>

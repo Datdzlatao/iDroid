@@ -39,6 +39,7 @@ public final class SettingsActivity extends Activity {
             CARD = 0xFF1C1C1E, LINE = 0xFF38383A;
     static final String SITE = "https://idroid.run";
     static final String SOURCE = "https://github.com/" + UpdateCheck.REPO;
+    private static final int REQ_CAMERA = 101;
 
     private Page page = Page.MAIN;
     private String textAsset;  // the TEXT page's: an asset of the APK (the licenses)
@@ -46,7 +47,7 @@ public final class SettingsActivity extends Activity {
     private LinearLayout body;
     private ScrollView scroll;
     private TextView updateDetail, logsDetail, gpuDriverDetail, turnipUbwcDetail, renderBoxDetail,
-            refreshDetail, transparencyDetail, motionDetail, restartDetail;
+            refreshDetail, transparencyDetail, motionDetail, cameraDetail, restartDetail;
     private boolean checking, collecting, restarting;
 
     @Override
@@ -154,6 +155,7 @@ public final class SettingsActivity extends Activity {
         }
         transparencyDetail = row(g, getString(R.string.settings_reduce_transparency), transparencySummary(), v -> toggleTransparency());
         motionDetail = row(g, getString(R.string.settings_reduce_motion), motionSummary(), v -> toggleMotion());
+        cameraDetail = row(g, getString(R.string.settings_camera), cameraSummary(), v -> toggleCamera());
         restartDetail = row(g, getString(R.string.settings_restart_ios), getString(R.string.settings_restart_ios_detail), v -> restartIos());
         if (restarting && restartDetail != null) restartDetail.setText(R.string.settings_restarting);
         g = group(null);
@@ -424,6 +426,30 @@ public final class SettingsActivity extends Activity {
         Gpu.setReduceMotion(this, !Gpu.reduceMotion(this));
         if (motionDetail != null) motionDetail.setText(motionSummary());
         markRestartNeeded();
+    }
+
+    private String cameraSummary() {
+        if (!Gpu.cameraEnabled(this)) return getString(R.string.settings_camera_off);
+        boolean granted = checkSelfPermission(android.Manifest.permission.CAMERA)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        return getString(granted ? R.string.settings_camera_on : R.string.settings_camera_no_perm);
+    }
+
+    private void toggleCamera() {
+        boolean next = !Gpu.cameraEnabled(this);
+        Gpu.setCameraEnabled(this, next);
+        if (next && checkSelfPermission(android.Manifest.permission.CAMERA)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAMERA);
+        }
+        if (cameraDetail != null) cameraDetail.setText(cameraSummary());
+        markRestartNeeded();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(req, perms, results);
+        if (req == REQ_CAMERA && cameraDetail != null) cameraDetail.setText(cameraSummary());
     }
 
     private void restartIos() {
