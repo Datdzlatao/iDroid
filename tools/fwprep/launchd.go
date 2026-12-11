@@ -15,7 +15,7 @@ import (
 // Bump whenever launchdDisabledLabels, launchdDisabledAppExtensions, or
 // launchdCoreKeepLabels changes so existing roots automatically re-prune from
 // launchd.plist.orig on the next `fwprep data`.
-const launchdPruneVersion = "p1-2-v6\n"
+const launchdPruneVersion = "p1-2-v7\n"
 
 // Daemons disabled in /private/var/db/com.apple.xpc.launchd/disabled.plist and removed
 // from /System/Library/xpc/launchd.plist. Covers hardware drivers absent on Android,
@@ -56,7 +56,6 @@ var launchdDisabledLabels = []string{
 	"com.apple.peakpowermanagerd",
 	"com.apple.accessoryupdaterd",
 	"com.apple.driverkitd",
-	"com.apple.appleh13camerad",
 	"com.apple.dietappleh13camerad",
 	"com.apple.uarpassetmanagerd",
 	"com.apple.uarpd",
@@ -262,6 +261,8 @@ var launchdDisabledLabels = []string{
 //   for as long as iOS runs.
 //   com.apple.donotdisturbd: Focus / Do Not Disturb service queried on demand by SpringBoard's
 //   Notification Center and banner presentation pipeline (RunAtLoad/KeepAlive stay stripped).
+//   com.apple.appleh13camerad: H13 camera ISP daemon looked up on demand by cameracaptured
+//   when --camera is enabled (RunAtLoad/KeepAlive/LaunchEvents stay stripped).
 var launchdReenabledLabels = []string{
 	"com.apple.videocodecd",
 	"com.apple.nanoregistryd",
@@ -269,6 +270,7 @@ var launchdReenabledLabels = []string{
 	"com.apple.dasd",
 	"com.apple.assistantd",
 	"com.apple.donotdisturbd",
+	"com.apple.appleh13camerad",
 }
 
 // Non-default system wallpaper and StandBy (Ambient) Poster extensions removed from

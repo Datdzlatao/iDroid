@@ -132,7 +132,7 @@ final class GuestFiles {
             // A binary plist keeps its strings as they are: the label is in it once the job is.
             byte[] all = readAll(cache);
             String jobs = new String(all, java.nio.charset.StandardCharsets.ISO_8859_1);
-            boolean prunedUpToDate = stamp.exists() && "p1-2-v6\n".equals(
+            boolean prunedUpToDate = stamp.exists() && "p1-2-v7\n".equals(
                     new String(readAll(stamp), java.nio.charset.StandardCharsets.ISO_8859_1));
             if (prunedUpToDate && jobs.contains("dev.idroid.installd") &&
                     jobs.contains("dev.idroid.dns") == new File(root, "usr/libexec/idroid-dns").exists()) return;

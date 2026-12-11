@@ -28,6 +28,7 @@
 #include "ipc.h"
 #include "log.h"
 #include "path.h"
+#include "proc.h"
 #include "signals.h"
 #include "vm.h"
 
@@ -431,6 +432,16 @@ bool cam_log_ok() {
   if (!g_camera_enabled) return false;
   if (log_on(Log::kMissing)) return true;
   return g_cam_log_count.fetch_add(1, std::memory_order_relaxed) < 500;
+}
+
+void cam_proc_name(char* out, size_t cap) {
+  char full[path::kMax] = {};
+  if (!proc::path_of(proc::self_pid(), full, sizeof full) || !full[0]) {
+    snprintf(out, cap, "?");
+    return;
+  }
+  const char* slash = strrchr(full, '/');
+  snprintf(out, cap, "%s", slash ? slash + 1 : full);
 }
 
 int add_node(const Value& v, int parent) {
@@ -1783,8 +1794,12 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
       uint32_t cap = rd.u32();
       Value snapshot;
       const Value* v = node_properties(node, snapshot).get(nm.c_str());
-      if (g_nodes[node].cls == "AppleH13CamIn" && cam_log_ok())
-        logf("camera: prop_bytes %s -> %s", nm.c_str(), v ? "found" : "not found");
+      if (g_nodes[node].cls == "AppleH13CamIn" && cam_log_ok()) {
+        char pname[64];
+        cam_proc_name(pname, sizeof pname);
+        logf("camera: [%s:%d] prop_bytes %s -> %s", pname, proc::self_pid(), nm.c_str(),
+             v ? "found" : "not found");
+      }
       std::string bytes;
       if (!v || !prop_bytes(*v, &bytes)) { out.ret = v ? kIOReturnBadArgument : kIOReturnNotFound; return true; }
       if (bytes.size() > cap) bytes.resize(cap);
@@ -1813,8 +1828,11 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
       if (log_on(Log::kMissing) &&
           (log_on(Log::kTrap) || !said_before(std::hash<std::string>()(nm) * 31 + static_cast<uint64_t>(node))))
         logf("IOKit property %s of %s: %s", nm.c_str(), g_nodes[node].name.c_str(), v ? "found" : "not found");
-      else if (g_nodes[node].cls == "AppleH13CamIn" && !log_on(Log::kMissing) && cam_log_ok())
-        logf("camera: prop %s -> %s", nm.c_str(), v ? "found" : "not found");
+      else if (g_nodes[node].cls == "AppleH13CamIn" && !log_on(Log::kMissing) && cam_log_ok()) {
+        char pname[64];
+        cam_proc_name(pname, sizeof pname);
+        logf("camera: [%s:%d] prop %s -> %s", pname, proc::self_pid(), nm.c_str(), v ? "found" : "not found");
+      }
       if (!v) { out.ret = kIOReturnNotFound; return true; }
       std::vector<uint8_t> bytes;
       if (rq.id == 2805 || rq.id == 2855) {
@@ -1845,8 +1863,11 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
     }
     case 2811: case 2878: case 2888: {  // get_properties (XML), _bin, _bin_buf(buf, bufsize)
       if (!need_node()) return true;
-      if (g_nodes[node].cls == "AppleH13CamIn" && cam_log_ok())
-        logf("camera: get_properties");
+      if (g_nodes[node].cls == "AppleH13CamIn" && cam_log_ok()) {
+        char pname[64];
+        cam_proc_name(pname, sizeof pname);
+        logf("camera: [%s:%d] get_properties", pname, proc::self_pid());
+      }
       Value all = g_nodes[node].props;
       if (node == g_battery) read_battery(all);
       if (all.t != Value::kDict) all.t = Value::kDict;
@@ -1881,8 +1902,12 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
       uint32_t mem_type = rq.data_size >= 4 ? rd.u32() : ~0u;
       if (kind == Kobj::kIoConnect && rq.kobj_data < g_conns.size() &&
           g_nodes[g_conns[rq.kobj_data].node].cls == "AppleH13CamIn") {
-        if (cam_log_ok())
-          logf("camera: map_memory type=%u mem_type=%u -> unsupported", g_conns[rq.kobj_data].type, mem_type);
+        if (cam_log_ok()) {
+          char pname[64];
+          cam_proc_name(pname, sizeof pname);
+          logf("camera: [%s:%d] map_memory type=%u mem_type=%u -> unsupported", pname, proc::self_pid(),
+               g_conns[rq.kobj_data].type, mem_type);
+        }
         out.ret = kIOReturnUnsupported;
         return true;
       }
@@ -1913,9 +1938,12 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
       if (kind == Kobj::kIoConnect && rq.kobj_data < g_conns.size()) {
         if (g_nodes[g_conns[rq.kobj_data].node].cls == "AppleH13CamIn") {
           uint32_t ntype = rq.data_size >= 4 ? rd.u32() : ~0u;
-          if (cam_log_ok())
-            logf("camera: set_notify type=%u ntype=%u port=%u", g_conns[rq.kobj_data].type, ntype,
-                 rq.nports ? rq.ports[0] : 0);
+          if (cam_log_ok()) {
+            char pname[64];
+            cam_proc_name(pname, sizeof pname);
+            logf("camera: [%s:%d] set_notify type=%u ntype=%u port=%u", pname, proc::self_pid(),
+                 g_conns[rq.kobj_data].type, ntype, rq.nports ? rq.ports[0] : 0);
+          }
         } else if (conforms(g_nodes[g_conns[rq.kobj_data].node], "IOHIDEventService")) {
           std::lock_guard<std::mutex> hold(g_hid_lock);
           hid_service(g_conns[rq.kobj_data].node)->notify_port = rq.nports ? rq.ports[0] : 0;
@@ -1942,8 +1970,11 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
       if (!need_node()) return true;
       uint32_t type = rd.u32();
       ILOG(kMissing, "IOServiceOpen %s type %u", g_nodes[node].cls.c_str(), type);
-      if (g_nodes[node].cls == "AppleH13CamIn" && !log_on(Log::kMissing) && cam_log_ok())
-        logf("camera: open type=%u", type);
+      if (g_nodes[node].cls == "AppleH13CamIn" && !log_on(Log::kMissing) && cam_log_ok()) {
+        char pname[64];
+        cam_proc_name(pname, sizeof pname);
+        logf("camera: [%s:%d] open type=%u", pname, proc::self_pid(), type);
+      }
       if (conforms(g_nodes[node], gpu::kServiceClass) && type == gpu::kEventClient) {
         // A shared event's port: no connection of this process's, an object every process
         // that is handed it reads the same.
@@ -2227,10 +2258,17 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
             ibuf += tmp;
           }
           if (inband.size() > 32) ibuf += "...";
-          logf("camera: call%s type=%u sel=%u in=(%zu/%zu) out=(%u/%u/%llu) scalars=[%s] inband=[%s]",
-               async ? " async" : "", cn.type, selector, scalars.size(), inband.size(), scalar_out,
-               inband_out, (unsigned long long)ool_out, sbuf.c_str(), ibuf.c_str());
+          char pname[64];
+          cam_proc_name(pname, sizeof pname);
+          logf("camera: [%s:%d] call%s type=%u sel=%u in=(%zu/%zu) out=(%u/%u/%llu) scalars=[%s] inband=[%s]",
+               pname, proc::self_pid(), async ? " async" : "", cn.type, selector, scalars.size(),
+               inband.size(), scalar_out, inband_out, (unsigned long long)ool_out, sbuf.c_str(),
+               ibuf.c_str());
         }
+        // Selector 61 reports whether H13 ISP firmware is ready (1 = loaded):
+        // returning 1 lets appleh13camerad skip the 12 MB ISPCPU upload and FDR calibration
+        // and register its async notification channels (selector 43) directly.
+        if (selector == 61 && scalar_out >= 1) oscal[0] = 1;
         for (const auto& o : g_cam_ret) {
           if (o.selector == selector) {
             if (o.is_err) {
